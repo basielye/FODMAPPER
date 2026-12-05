@@ -1,0 +1,9 @@
+{
+  "name": "fodmapper",
+  "private": true,
+  "description": "FODMAP meal app (claude.ai artifact). No dependencies.",
+  "scripts": {
+    "test": "node --test",
+    "build": "python3 tools/build_foods.py && python3 tools/review.py && python3 tools/build_page.py"
+  }
+}
