@@ -1182,7 +1182,13 @@ BLOCK_ADD = ["aioli", "salsa", "cheesecake", "chicken nuggets", "chicken fingers
              "bone broth", "garlic bread", "garlic butter", "garlic paste", "garlic puree", "minced garlic", "crushed garlic",
              "onion rings", "fried onions", "caramelised onions", "caramelized onions", "pickled red onion", "chive flowers",
              "soy milk powder", "whey", "milk chocolate", "nut milk", "cashew milk", "coconut water", "dried mango", "mango chutney",
-             "pesto rosso", "red pesto", "vegan pesto", "wild garlic", "ramsons", "lemon zest", "lime zest", "orange zest"]
+             "pesto rosso", "red pesto", "vegan pesto", "wild garlic", "ramsons", "lemon zest", "lime zest", "orange zest",
+             # Foods on neither list (so not allowed) whose names were not yet recognised, and vague food groups that could
+             # make you add something unlisted ("serve with berries"). Specific allowed names still win (longest phrase).
+             "seeds", "flax", "flaxseed", "yam", "cassava", "turnip", "swede", "jam", "jelly", "molasses", "cranberry", "cranberries",
+             "tangerine", "vodka", "gin", "whisky", "whiskey", "sriracha", "soya", "spelt", "grits", "sorghum", "amaranth", "sago",
+             "yeast", "smoothie", "milkshake", "fruit", "fruits", "berries", "vegetables", "veggies", "veg", "greens", "legumes",
+             "pulses", "grains", "sprouts", "stuffed peppers", "glaze"]
 
 
 def adjust_synonyms():

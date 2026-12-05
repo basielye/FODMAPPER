@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>FODMAP Meals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Nunito+Sans:opsz,wght@6..12,400;6..12,650;6..12,800&display=swap">
+<style>
+/* VOICE: warm and plain, like a friend who cooks; safety messages are calm, short and never clinical.
+   IDEA: a small Italian trattoria in your pocket, where every plate has quietly passed the FODMAP check.
+   PICTURE: flat, hand-drawn SVG: plates, a kitchen with shelves and a counter, a cat and a parrot.
+   COLOUR and TYPE: cream paper, terracotta, olive and basil, one tomato red only for the heart; Fraunces headings, Nunito Sans text.
+   LAYOUT: one column, controls within thumb reach at the bottom, soft cards, 44px targets, 16px inputs. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fbf5ea, #1d1915);
+  --paper2: light-dark(#f4ead8, #27211b);
+  --card: light-dark(#fffdf8, #2c251e);
+  --card-bg: light-dark(#f7ecd9, #3a3027);
+  --table: light-dark(#d9b48a, #5a4532);
+  --ink: light-dark(#2b2118, #f3ead9);
+  --ink2: light-dark(#6d5d4b, #c4b39b);
+  --line: light-dark(#e6d7bf, #43382d);
+  --terra: light-dark(#b9472f, #e27a5f);
+  --terra-ink: #fff;
+  --olive: light-dark(#5d6b2f, #a9b86c);
+  --basil: light-dark(#2f6b33, #7cc47f);
+  --heart: light-dark(#d81b46, #ff5577);
+  --star: light-dark(#c98a00, #f2c14e);
+  --warn-bg: light-dark(#fff1d6, #3b2f17);
+  --warn-ink: light-dark(#6b4a00, #f6d58b);
+  --bad-bg: light-dark(#fde3df, #3d1f1a);
+  --bad-ink: light-dark(#8a2414, #ffb4a6);
+  --ok-bg: light-dark(#e4f0dc, #1f3320);
+  --ok-ink: light-dark(#2f5a24, #a6d99a);
+  --wall1: light-dark(#f1dcc0, #4a3b2c);
+  --wall2: light-dark(#e8cba4, #3d3024);
+  --shadow: 0 1px 2px rgb(60 40 20 / .08), 0 6px 18px rgb(60 40 20 / .10);
+  --radius: 18px;
+  --head: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --tabh: 64px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { font-size: 16px; }
+h1, h2, h3 { font-family: var(--head); font-weight: 650; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 26px; } h2 { font-size: 21px; } h3 { font-size: 17px; }
+p { margin: 0; }
+.muted { color: var(--ink2); }
+.small { font-size: 14px; }
+.tiny { font-size: 12.5px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.ui { width: 22px; height: 22px; flex: none; }
+svg.ico { width: 100%; height: 100%; display: block; }
+
+/* ---------- App frame ---------- */
+#app { min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; position: relative; }
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 8px) 14px 8px; background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+.topbar h1 { font-size: 22px; flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.topbar h1 .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar h1 svg.ui { color: var(--heart); width: 24px; height: 24px; }
+.topbar h1.fav svg.ui { color: var(--star); }
+main { flex: 1; padding: 14px 14px calc(var(--tabh) + env(safe-area-inset-bottom) + 18px); }
+.tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; z-index: 30;
+  display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 16px rgb(60 40 20 / .06);
+}
+.tabbar button {
+  height: var(--tabh); border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: 11.5px; color: var(--ink2); cursor: pointer; min-width: 44px;
+}
+.tabbar button[aria-current="page"] { color: var(--terra); font-weight: 700; }
+.tabbar button.heart svg { color: var(--heart); width: 28px; height: 28px; }
+.tabbar button.heart[aria-current="page"] { background: color-mix(in srgb, var(--heart) 10%, transparent); }
+.tabbar button.fav svg { color: var(--star); }
+.tabbar .count { font-size: 10.5px; line-height: 1; }
+
+/* ---------- Buttons and controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-weight: 650; text-align: center;
+}
+.btn.primary { background: var(--terra); border-color: var(--terra); color: var(--terra-ink); }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--bad-ink); border-color: color-mix(in srgb, var(--bad-ink) 35%, var(--line)); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.iconbtn {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); display: inline-grid;
+  place-items: center; cursor: pointer; flex: none; padding: 0;
+}
+.iconbtn.plain { border-color: transparent; background: transparent; }
+.iconbtn[aria-pressed="true"].star { color: var(--star); }
+.row { display: flex; gap: 10px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.grow { flex: 1; min-width: 0; }
+.seg { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button {
+  flex: none; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card);
+  cursor: pointer; font-weight: 650; font-size: 15px;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 650;
+  background: var(--paper2); color: var(--ink2); white-space: nowrap;
+}
+.chip svg.ui { width: 15px; height: 15px; }
+.chip.ahead { background: var(--warn-bg); color: var(--warn-ink); }
+.chip.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.chip.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+input[type="search"], input[type="text"], textarea, select {
+  width: 100%; min-height: 44px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); padding: 10px 14px;
+}
+textarea { min-height: 90px; resize: vertical; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.check:last-child { border-bottom: 0; }
+.check input { width: 22px; height: 22px; accent-color: var(--terra); flex: none; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; }
+.toggle input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; border-radius: 99px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
+.toggle input:checked { background: var(--basil); }
+.toggle input:checked::after { transform: translateX(20px); }
+
+/* ---------- Notices ---------- */
+.note { border-radius: 14px; padding: 12px 14px; background: var(--paper2); font-size: 15px; }
+.note.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.note.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.note.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.note b { font-weight: 800; }
+.banner { margin: 10px 14px 0; }
+.mock-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999; background: repeating-linear-gradient(45deg, #ffd400, #ffd400 12px, #222 12px, #222 24px);
+  padding: 3px; text-align: center; pointer-events: none;
+}
+.mock-banner span { background: #ffd400; color: #111; font: 800 12px/1.6 var(--body); padding: 0 8px; border-radius: 4px; }
+
+/* ---------- Cards and lists ---------- */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; }
+.pad { padding: 14px 16px; }
+.section { margin-top: 18px; }
+.section > h2, .section > h3 { margin-bottom: 8px; }
+.list { list-style: none; padding: 0; margin: 0; }
+.mealrow {
+  display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+  margin-bottom: 10px; box-shadow: var(--shadow);
+}
+.mealrow .thumb { width: 72px; height: 54px; border-radius: 10px; overflow: hidden; flex: none; background: var(--card-bg); }
+.mealrow .thumb img, .mealrow .thumb svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mealrow .open { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; cursor: pointer; min-height: 44px; }
+.mealrow .open .t { font-weight: 750; display: block; }
+.mealrow .open .m { font-size: 13px; color: var(--ink2); }
+.mealrow.blocked { opacity: .85; border-style: dashed; }
+.empty { text-align: center; padding: 30px 12px; color: var(--ink2); }
+.empty svg.big { width: 120px; height: 90px; margin: 0 auto 10px; display: block; }
+
+/* ---------- Discover ---------- */
+.typepick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.typepick button {
+  min-height: 120px; border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--card); box-shadow: var(--shadow);
+  font-family: var(--head); font-size: 20px; font-weight: 650; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+.typepick button svg { width: 64px; height: 48px; }
+.deck { position: relative; height: min(64dvh, 560px); min-height: 430px; margin-top: 8px; }
+.swipecard {
+  position: absolute; inset: 0; display: flex; flex-direction: column; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  will-change: transform; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s;
+}
+.swipecard.back { transform: scale(.95) translateY(12px); opacity: .7; pointer-events: none; }
+.swipecard.dragging { transition: none; }
+.swipecard .pic { height: 42%; min-height: 150px; background: var(--card-bg); position: relative; flex: none; }
+.swipecard .pic svg { width: 100%; height: 100%; display: block; }
+.swipecard .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; flex: 1; }
+.swipecard .ings { font-size: 14.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.stamp {
+  position: absolute; top: 18px; padding: 6px 14px; border: 4px solid; border-radius: 12px; font: 900 26px/1 var(--head);
+  text-transform: uppercase; opacity: 0; transform: rotate(-12deg); pointer-events: none; background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+.stamp.yes { left: 16px; color: var(--heart); }
+.stamp.no { right: 16px; color: var(--ink2); transform: rotate(12deg); }
+.swipebar { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 14px; }
+.swipebar .big { width: 68px; height: 68px; border-radius: 50%; border: 0; box-shadow: var(--shadow); display: grid; place-items: center; cursor: pointer; background: var(--card); }
+.swipebar .big svg { width: 32px; height: 32px; }
+.swipebar .big.yes { color: var(--heart); }
+.swipebar .big.no { color: var(--ink2); }
+.thinking { display: flex; align-items: center; gap: 12px; }
+.pot { width: 46px; height: 46px; flex: none; }
+.pot .steam { animation: steam 1.6s ease-in-out infinite; transform-origin: center; }
+.pot .steam.s2 { animation-delay: .5s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+.filterchips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ---------- Sheets and dialogs ---------- */
+.scrim { position: fixed; inset: 0; background: rgb(20 12 4 / .45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  background: var(--paper); width: 100%; max-width: 560px; max-height: 92dvh; border-radius: 22px 22px 0 0; display: flex; flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -10px 30px rgb(0 0 0 / .2); animation: up .22s ease-out;
+}
+.sheet.full { max-height: 100dvh; height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top); }
+.sheet .sh { display: flex; align-items: center; gap: 8px; padding: 12px 10px 8px 18px; border-bottom: 1px solid var(--line); }
+.sheet .sh h2 { flex: 1; font-size: 20px; }
+.sheet .sb { overflow-y: auto; padding: 14px 18px 20px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.sheet .sf { padding: 10px 18px 14px; border-top: 1px solid var(--line); display: flex; gap: 10px; }
+.scrim.center { align-items: center; padding: 18px; }
+.dialog { background: var(--paper); border-radius: 22px; max-width: 420px; width: 100%; padding: 20px; box-shadow: 0 10px 40px rgb(0 0 0 / .3); animation: pop .2s ease-out; }
+.dialog h2 { margin-bottom: 10px; }
+.dialog .row { margin-top: 16px; }
+@keyframes up { from { transform: translateY(30px); opacity: .6; } }
+@keyframes pop { from { transform: scale(.96); opacity: .6; } }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 14px); z-index: 200;
+  background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 999px; font-weight: 650; font-size: 15px;
+  max-width: calc(100% - 28px); box-shadow: var(--shadow); animation: pop .2s ease-out;
+}
+
+/* ---------- Recipe ---------- */
+.hero { position: relative; aspect-ratio: 4 / 3; background: var(--card-bg); border-radius: var(--radius); overflow: hidden; }
+.hero img, .hero > svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero .heroact { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; }
+.hero .heroact .btn { background: color-mix(in srgb, var(--card) 88%, transparent); }
+.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.times div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; text-align: center; }
+.times b { display: block; font-size: 18px; font-family: var(--head); }
+.times span { font-size: 12px; color: var(--ink2); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; }
+.stepper output { min-width: 34px; text-align: center; font-weight: 800; font-size: 18px; }
+.ingr li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ingr li:last-child { border-bottom: 0; }
+.ingr .ic { width: 36px; height: 36px; flex: none; }
+.ingr .q { font-weight: 800; min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
+.ingr .nl { font-size: 13px; color: var(--ink2); }
+.ingbtn { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { position: relative; padding: 10px 0 12px 44px; border-bottom: 1px solid var(--line); }
+.steps li::before {
+  counter-increment: s; content: counter(s); position: absolute; left: 0; top: 10px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--terra); color: #fff; display: grid; place-items: center; font-weight: 800;
+}
+.ingref { font-weight: 750; color: var(--olive); }
+.toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.toolgrid div { text-align: center; font-size: 12.5px; }
+.toolgrid .ic { width: 44px; height: 44px; margin: 0 auto 2px; }
+.toolgrid .missing { color: var(--bad-ink); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ---------- Cooking mode ---------- */
+.cook { display: flex; flex-direction: column; height: 100%; }
+.cook .cstep { flex: 1; overflow-y: auto; padding: 18px; }
+.cook .cstep p.big { font-size: 22px; line-height: 1.4; font-family: var(--head); font-weight: 500; }
+.cook .progress { height: 6px; background: var(--line); }
+.cook .progress div { height: 100%; background: var(--terra); transition: width .3s; }
+.timers { display: flex; flex-direction: column; gap: 8px; padding: 10px 18px 0; }
+.timer { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 6px 6px 6px 12px; }
+.timer .tl { flex: 1; min-width: 0; font-size: 14px; }
+.timer .tv { font: 800 22px/1 var(--body); font-variant-numeric: tabular-nums; }
+.timer.done { border-color: var(--terra); background: var(--warn-bg); animation: ring 1s ease-in-out infinite; }
+@keyframes ring { 50% { transform: scale(1.02); } }
+
+/* ---------- Kitchen ---------- */
+.kitchen { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--wall2); }
+.kitchen .wall { display: block; width: 100%; height: auto; }
+.cupboard { background: linear-gradient(#a8744a, #8f6440); padding: 10px 10px 4px; border-top: 4px solid #6f4a2c; }
+.shelf { position: relative; margin-bottom: 10px; }
+.shelf .lab { font: 700 12px/1 var(--body); color: #fbe7cc; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 4px 4px; display: flex; justify-content: space-between; }
+.shelf .items {
+  display: flex; gap: 6px; overflow-x: auto; padding: 6px 6px 12px; scroll-snap-type: x proximity; background: linear-gradient(to bottom, rgb(0 0 0 / .18), rgb(0 0 0 / .05) 70%, transparent);
+  border-radius: 8px; border-bottom: 8px solid #6f4a2c; min-height: 92px; scrollbar-width: thin;
+}
+.shelf.fridge .items { background: linear-gradient(#dfeaf1, #c9d9e4); border-bottom-color: #9fb4c3; }
+.shelf.freezer .items { background: linear-gradient(#e9f4fb, #d3e7f3); border-bottom-color: #a9c6d8; }
+.shelf .items .empty-shelf { color: #fbe7cc; font-size: 13px; padding: 20px 8px; }
+.shelf.fridge .items .empty-shelf, .shelf.freezer .items .empty-shelf { color: #4a6273; }
+.item {
+  flex: none; width: 70px; scroll-snap-align: start; border: 0; background: none; padding: 2px; cursor: pointer; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px;
+}
+.item .ic { width: 50px; height: 50px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
+.item .ic img { width: 100%; height: 100%; object-fit: cover; }
+.item .nm { font-size: 11px; line-height: 1.15; color: #fff8ec; text-shadow: 0 1px 2px rgb(0 0 0 / .6); max-height: 2.4em; overflow: hidden; width: 100%; }
+.shelf.fridge .item .nm, .shelf.freezer .item .nm { color: #1f2f3a; text-shadow: none; }
+.counter { background: linear-gradient(#f4efe6, #e2d8c8); border-top: 6px solid #cdbfa8; padding: 8px 10px 4px; position: relative; }
+.counter .lab { color: #6d5d4b; }
+.counter .items { background: none; border-bottom: 10px solid #b98a60; }
+.counter .item .nm { color: #3a2e22; text-shadow: none; }
+.animals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.animals svg { position: absolute; pointer-events: none; }
+.animals .cat { width: 84px; height: 56px; bottom: 6px; left: -90px; animation: catwalk 26s linear infinite; }
+.animals .cat .leg { transform-box: fill-box; transform-origin: top center; animation: legs .5s ease-in-out infinite alternate; }
+.animals .cat .l2, .animals .cat .l4 { animation-delay: .25s; }
+.animals .cat .cat-tail { transform-box: fill-box; transform-origin: bottom right; animation: tail 1.4s ease-in-out infinite alternate; }
+.animals .parrot { width: 52px; height: 52px; top: 30px; left: -60px; animation: fly 19s ease-in-out infinite; }
+.animals .parrot .wing { transform-box: fill-box; transform-origin: right center; animation: flap .25s ease-in-out infinite alternate; }
+.animals .parrot .w2 { transform-origin: left center; }
+@keyframes legs { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.35); } }
+@keyframes catwalk {
+  0% { left: -90px; transform: scaleX(1) translateY(0); }
+  30% { left: 38%; transform: scaleX(1) translateY(0); }
+  34% { left: 46%; transform: scaleX(1) translateY(-46px); }
+  38% { left: 54%; transform: scaleX(1) translateY(0); }
+  48% { left: calc(100% + 10px); transform: scaleX(1); }
+  50% { left: calc(100% + 10px); transform: scaleX(-1); }
+  70% { left: 30%; transform: scaleX(-1) translateY(0); }
+  73% { left: 24%; transform: scaleX(-1) translateY(-30px); }
+  76% { left: 18%; transform: scaleX(-1) translateY(0); }
+  98% { left: -90px; transform: scaleX(-1); }
+  100% { left: -90px; transform: scaleX(1); }
+}
+@keyframes fly {
+  0% { left: -60px; top: 40px; transform: scaleX(1); }
+  20% { left: 30%; top: 10px; }
+  35% { left: 62%; top: 60px; }
+  42% { left: 74%; top: 92px; }
+  55% { left: 74%; top: 92px; }
+  70% { left: calc(100% + 60px); top: 20px; transform: scaleX(1); }
+  71% { transform: scaleX(-1); }
+  85% { left: 40%; top: 4px; transform: scaleX(-1); }
+  100% { left: -60px; top: 40px; transform: scaleX(-1); }
+}
+.catalog .tabs { margin-bottom: 8px; }
+.catrow { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); min-height: 56px; }
+.catrow .ic { width: 40px; height: 40px; flex: none; border-radius: 8px; overflow: hidden; }
+.catrow .ic img { width: 100%; height: 100%; object-fit: cover; }
+.catrow .nm { flex: 1; min-width: 0; }
+.catrow .nm b { display: block; font-weight: 700; }
+.catrow .nm span { font-size: 13px; color: var(--ink2); }
+.catrow .iconbtn.on { background: var(--basil); border-color: var(--basil); color: #fff; }
+
+/* ---------- Shopping ---------- */
+.shop li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); min-height: 56px; }
+.shop li .ic { width: 36px; height: 36px; flex: none; }
+.shop li.ticked .nm { text-decoration: line-through; color: var(--ink2); }
+.shop li .nm { flex: 1; min-width: 0; }
+.shop li .nm small { display: block; color: var(--ink2); font-size: 12.5px; }
+.shop li input { width: 26px; height: 26px; accent-color: var(--basil); flex: none; }
+
+/* ---------- Foods ---------- */
+.badge { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.badge.allowed { background: var(--ok-bg); color: var(--ok-ink); }
+.badge.not { background: var(--bad-bg); color: var(--bad-ink); }
+.badge.mine { background: var(--warn-bg); color: var(--warn-ink); }
+.src { font-size: 13px; color: var(--ink2); border-left: 3px solid var(--line); padding-left: 8px; margin: 4px 0; }
+dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+dl.kv dt { color: var(--ink2); font-size: 14px; }
+dl.kv dd { margin: 0; }
+
+.loading { display: grid; place-items: center; min-height: 50dvh; text-align: center; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .swipecard, .sheet, .dialog, .toast, .pot .steam, .timer.done { animation: none !important; transition: none !important; }
+  /* The animals stay (they are part of the kitchen) but move slowly and without jumps. */
+  .animals .cat { animation-duration: 80s; }
+  .animals .parrot { animation-duration: 60s; }
+  .animals .cat .leg, .animals .cat .cat-tail, .animals .parrot .wing { animation: none; }
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Fixed catalogues shared by the validator and the app. Plain data, no logic. */
+(function (root) {
+  const TOOLS = [
+    // id, name, icon key, place: where it is drawn in the kitchen
+    ["hob", "Hob (stovetop)", "hob"],
+    ["oven", "Oven", "oven"],
+    ["microwave", "Microwave", "microwave"],
+    ["airfryer", "Airfryer", "airfryer"],
+    ["grill", "Grill (oven grill or griddle pan)", "grill"],
+    ["toaster", "Toaster", "toaster"],
+    ["kettle", "Kettle", "kettle"],
+    ["frying_pan", "Frying pan", "pan"],
+    ["saucepan", "Saucepan", "saucepan"],
+    ["stockpot", "Large pot", "pot"],
+    ["wok", "Wok", "wok"],
+    ["casserole", "Casserole / Dutch oven", "casserole"],
+    ["baking_tray", "Baking tray", "tray"],
+    ["oven_dish", "Oven dish", "ovendish"],
+    ["cake_tin", "Cake or loaf tin", "tin"],
+    ["muffin_tin", "Muffin tin", "muffin"],
+    ["pizza_stone", "Pizza stone", "stone"],
+    ["blender", "Blender", "blender"],
+    ["stick_blender", "Stick blender", "stickblender"],
+    ["food_processor", "Food processor", "processor"],
+    ["mixer", "Hand or stand mixer", "mixer"],
+    ["whisk", "Whisk", "whisk"],
+    ["grater", "Grater", "grater"],
+    ["peeler", "Peeler", "peeler"],
+    ["sieve", "Sieve or colander", "sieve"],
+    ["mixing_bowl", "Mixing bowl", "bowl"],
+    ["measuring_jug", "Measuring jug", "jug"],
+    ["kitchen_scale", "Kitchen scale", "scale"],
+    ["rolling_pin", "Rolling pin", "rollingpin"],
+    ["steamer", "Steamer basket", "steamer"],
+    ["slow_cooker", "Slow cooker", "slowcooker"],
+    ["pressure_cooker", "Pressure cooker", "pressure"],
+    ["waffle_iron", "Waffle iron", "waffle"],
+    ["sandwich_maker", "Sandwich toaster", "sandwich"],
+    ["mortar", "Mortar and pestle", "mortar"],
+    ["thermometer", "Meat thermometer", "thermo"],
+    ["skewers", "Skewers", "skewer"],
+    ["baking_paper", "Baking paper", "paper"],
+    ["foil", "Aluminium foil", "foil"],
+    ["cling_film", "Cling film or food bag", "film"],
+  ].map(([id, name, icon]) => ({ id, name, icon }));
+
+  const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"];
+  const SEASONS = ["spring", "summer", "autumn", "winter"];
+  const UNITS = ["g", "ml", "pcs", "slice", "tsp", "tbsp", "pinch"];
+  // Sane per-serving maximum per unit. Anything above is treated as an error in the AI output.
+  const UNIT_MAX = { g: 800, ml: 800, pcs: 12, slice: 6, tsp: 8, tbsp: 8, pinch: 4 };
+  // Words that are not food names, even though they contain food words (tool names and similar).
+  const NEUTRAL_PHRASES = [
+    "rice cooker", "bread knife", "bread tin", "loaf tin", "cake tin", "muffin tin", "pizza stone", "pizza cutter",
+    "pepper mill", "salt mill", "egg timer", "pastry brush", "cookie cutter", "baking paper", "baking tray", "oven dish",
+    "ice cube tray", "salad spinner", "salad bowl", "soup bowl", "sandwich toaster", "sandwich maker", "waffle iron",
+    "pressure cooker", "slow cooker", "frying pan", "stick blender", "food processor", "measuring jug", "kitchen scale",
+    "rolling pin", "steamer basket", "meat thermometer", "cling film", "food bag", "aluminium foil", "mortar and pestle",
+    "dutch oven", "large pot", "hand mixer", "stand mixer", "tea towel", "kitchen paper", "fish slice", "fish spatula",
+    "golden brown", "lightly golden", "cream colored", "creamy", "butterfly", "sugar thermometer", "season to taste",
+  ];
+  const api = { TOOLS, MEAL_TYPES, SEASONS, UNITS, UNIT_MAX, NEUTRAL_PHRASES };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.FodmapCatalog = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/*
+ * FODMAP meal validator. Deterministic, no network, no AI.
+ *
+ * A meal is shown only if validateMeal() returns ok. The same check runs when a meal is generated,
+ * when its steps are written, and every time a saved meal is opened (so list changes apply to old meals).
+ *
+ * Safety rules (never relaxed):
+ *  1. Every ingredient id exists in the food list and is allowed (base list + the user's own approvals).
+ *  2. Quantities are positive, use a known unit, and stay under the file's per-serving caps.
+ *  3. Title, description, steps and tips may not name any food that is not allowed, nor any food that is
+ *     not among the meal's own ingredients. Longest phrase wins, so a safe variant passes only under its
+ *     own allowed name ("garlic-infused oil"), never because a shorter dangerous word is hidden in it.
+ *  4. High-risk words (garlic, onion, wheat, ...) are rejected even inside other words ("garlicky").
+ *  5. Steps refer to ingredients as [[id]]; the id must be one of the meal's ingredients.
+ */
+(function (root) {
+  const RISK_SUBSTRINGS = ["garlic", "onion", "shallot", "scallion", "leek", "wheat", "honey", "agave", "inulin", "chicory",
+    "sorbitol", "mannitol", "xylitol", "maltitol", "isomalt", "cashew", "pistachio", "knoflook", "sjalot"];
+  const IRREGULAR = { leaves: "leaf", loaves: "loaf", halves: "half", knives: "knife" };
+
+  function singular(w) {
+    if (IRREGULAR[w]) return IRREGULAR[w];
+    if (w.length <= 3) return w;
+    if (w.endsWith("ies") && w.length > 5) return w.slice(0, -3) + "y";
+    if (w.endsWith("oes") && w.length > 4) return w.slice(0, -2);
+    if (w.endsWith("sses")) return w.slice(0, -2);
+    if (/(ches|shes|xes)$/.test(w)) return w.slice(0, -2);
+    if (w.endsWith("s") && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+
+  function tokens(text) {
+    return String(text || "")
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/['’`´]/g, "")
+      .replace(/[^a-z0-9|]+/g, " ")
+      .trim().split(/\s+/).filter(Boolean).map(singular);
+  }
+  const phraseKey = (text) => tokens(text).join(" ");
+
+  /** Build the lookup index from the food list, the user's approvals and the catalogue. */
+  function buildIndex(foodData, approvals, catalog) {
+    approvals = approvals || {};
+    const byId = new Map();
+    const status = new Map();
+    for (const f of foodData.foods) {
+      byId.set(f.id, f);
+      const approved = f.status !== "allowed" && approvals[f.id] === true;
+      status.set(f.id, f.status === "allowed" || approved ? "allowed" : "not_allowed");
+    }
+    const vocab = new Map(); // phrase -> { ids:Set, blocked:boolean, neutral:boolean, label }
+    const add = (phrase, id, label) => {
+      const k = phraseKey(phrase);
+      if (!k) return;
+      let v = vocab.get(k);
+      if (!v) { v = { ids: new Set(), blocked: false, neutral: false, label: label || phrase }; vocab.set(k, v); }
+      if (id === "__block") v.blocked = true;
+      else if (id === "__neutral") v.neutral = true;
+      else v.ids.add(id);
+    };
+    for (const f of foodData.foods) {
+      const phrases = new Set([f.short, ...(f.syn || [])]);
+      phrases.add(f.name);
+      phrases.add(f.name.split(" (")[0]);
+      for (const p of phrases) add(p, f.id, p);
+    }
+    for (const w of foodData.blocklist || []) add(w, "__block", w);
+    for (const p of (catalog && catalog.NEUTRAL_PHRASES) || []) add(p, "__neutral", p);
+    for (const t of (catalog && catalog.TOOLS) || []) add(t.name.split(" (")[0], "__neutral", t.name);
+    for (const v of vocab.values()) {
+      if (v.neutral && (v.blocked || v.ids.size)) v.neutral = false; // a real food name always wins over "neutral"
+      for (const id of v.ids) if (status.get(id) !== "allowed") v.blocked = true;
+    }
+    let maxLen = 1;
+    for (const k of vocab.keys()) maxLen = Math.max(maxLen, k.split(" ").length);
+    return { byId, status, vocab, maxLen, catalog, isAllowed: (id) => status.get(id) === "allowed" };
+  }
+
+  /**
+   * Scan free text. mealIds: ids of the meal's ingredients. Returns a list of problems (empty = ok).
+   * [[id]] placeholders are checked against mealIds and then removed before scanning.
+   */
+  function scanText(text, mealIds, index, where) {
+    const problems = [];
+    const ids = mealIds instanceof Set ? mealIds : new Set(mealIds);
+    const raw = String(text || "");
+    const cleaned = raw.replace(/\[\[\s*([a-z0-9_]+)\s*\]\]/gi, (m, id) => {
+      if (!ids.has(id)) problems.push(`${where}: refers to [[${id}]] which is not one of this meal's ingredients`);
+      return " | ";
+    });
+    if (/\[\[|\]\]/.test(cleaned)) problems.push(`${where}: has a broken [[...]] reference`);
+    const plain = cleaned.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/[^\x00-\x7f]/.test(plain) && /\p{L}/u.test(plain.replace(/[\x00-\x7f]/g, ""))) problems.push(`${where}: contains unusual letters`);
+    // Words split by hyphens, dots or invisible characters ("gar-lic") are joined again for the high-risk check.
+    const joined = plain.toLowerCase().replace(/-(heat)\b/g, " $1")
+      .replace(/([a-z])[\-\u00ad\u200b-\u200d\u2060\u00b7._*]+(?=[a-z])/g, "$1");
+    for (const r of RISK_SUBSTRINGS) {
+      if (joined.includes(r) && !plain.toLowerCase().includes(r)) problems.push(`${where}: hides the high-risk word "${r}"`);
+    }
+    const t = tokens(cleaned);
+    let i = 0;
+    while (i < t.length) {
+      let hit = null, len = 0;
+      for (let L = Math.min(index.maxLen, t.length - i); L >= 1; L--) {
+        const k = t.slice(i, i + L).join(" ");
+        if (k.includes("|")) continue;
+        const v = index.vocab.get(k);
+        if (v) { hit = v; len = L; break; }
+      }
+      if (hit) {
+        if (hit.blocked) problems.push(`${where}: names "${hit.label}", which is not allowed`);
+        else if (!hit.neutral) {
+          let ok = false;
+          for (const id of hit.ids) if (ids.has(id) || id === "water") ok = true;
+          if (!ok) problems.push(`${where}: names "${hit.label}", which is not one of this meal's ingredients`);
+        }
+        i += len;
+        continue;
+      }
+      const tok = t[i];
+      for (const r of RISK_SUBSTRINGS) if (tok.includes(r)) problems.push(`${where}: contains "${tok}" (high-risk word "${r}")`);
+      i++;
+    }
+    return problems;
+  }
+
+  const isInt = (n, min, max) => Number.isFinite(n) && Math.round(n) === n && n >= min && n <= max;
+
+  /** Times from steps or phases: [{a, p, k:'none'|'cook'|'oven'|'wait', d:[indices]}]. */
+  function computeTimes(steps) {
+    const errors = [];
+    if (!Array.isArray(steps) || steps.length === 0 || steps.length > 30) return { errors: ["timing: needs 1 to 30 steps"] };
+    const finish = [];
+    let active = 0, oven = 0, wait = 0, longestWait = 0;
+    steps.forEach((s, i) => {
+      s = s && typeof s === "object" ? s : {};
+      const a = Number(s.a), p = Number(s.p || 0), k = s.k || "none";
+      if (!isInt(a, 0, 600)) errors.push(`timing: step ${i + 1} active minutes must be a whole number 0-600`);
+      if (!isInt(p, 0, 2880)) errors.push(`timing: step ${i + 1} waiting minutes must be a whole number 0-2880`);
+      if (!["none", "cook", "oven", "wait"].includes(k)) errors.push(`timing: step ${i + 1} has unknown kind "${k}"`);
+      if (p > 0 && k === "none") errors.push(`timing: step ${i + 1} has hands-off minutes but no kind`);
+      const deps = Array.isArray(s.d) ? s.d : (i > 0 ? [i - 1] : []);
+      let start = 0;
+      for (const d of deps) {
+        if (!isInt(d, 0, i - 1)) { errors.push(`timing: step ${i + 1} depends on an invalid step`); continue; }
+        start = Math.max(start, finish[d]);
+      }
+      finish[i] = start + (a || 0) + (p || 0);
+      active += a || 0;
+      if (k === "oven") oven += p || 0;
+      if (k === "wait") { wait += p || 0; longestWait = Math.max(longestWait, p || 0); }
+    });
+    const critical = Math.max(0, ...finish);
+    const total = Math.max(critical, active);
+    if (total > 2880) errors.push("timing: total time over 48 hours");
+    // A single hands-off wait of 6 hours or more (marinating, chilling, soaking, rising) needs a day-ahead start.
+    return { errors, active, oven, wait, total, dayAhead: longestWait >= 360 };
+  }
+
+  const SUGAR_TBSP = { tsp: 1 / 3, tbsp: 1, g: 1 / 12.5, ml: 1 / 15, pcs: 1 / 3, pinch: 0, slice: 1 };
+
+  /**
+   * Full safety check of a meal. Does not look at the user's kitchen, dislikes or filters (see contextCheck).
+   * Returns { ok, errors, meal } where meal has computed times and seasons.
+   */
+  function validateMeal(input, index, opts) {
+    opts = opts || {};
+    const errors = [];
+    const cat = index.catalog || {};
+    const m = input && typeof input === "object" ? input : {};
+    const out = { ...m };
+    if (typeof m.title !== "string" || !m.title.trim() || m.title.length > 90) errors.push("title: missing or too long");
+    if (m.description != null && (typeof m.description !== "string" || m.description.length > 300)) errors.push("description: too long");
+    if (!cat.MEAL_TYPES.includes(m.mealType)) errors.push("mealType: must be breakfast, lunch, dinner or snack");
+
+    // 1-2. Ingredients
+    const ings = Array.isArray(m.ingredients) ? m.ingredients : [];
+    if (ings.length < 1 || ings.length > 25) errors.push("ingredients: needs 1 to 25 ingredients");
+    const ids = new Set();
+    let sugar = 0;
+    for (const [n, ing] of ings.entries()) {
+      const id = ing && ing.id;
+      const f = index.byId.get(id);
+      if (!f) { errors.push(`ingredient ${n + 1}: unknown id "${id}"`); continue; }
+      if (!index.isAllowed(id)) { errors.push(`ingredient ${n + 1}: "${id}" is not allowed`); continue; }
+      if (!f.meal) { errors.push(`ingredient ${n + 1}: "${id}" is not a meal ingredient`); continue; }
+      if (ids.has(id)) errors.push(`ingredient ${n + 1}: "${id}" is listed twice`);
+      ids.add(id);
+      const qty = Number(ing.qty), unit = ing.unit;
+      if (!cat.UNITS.includes(unit)) { errors.push(`ingredient ${n + 1}: unknown unit "${unit}"`); continue; }
+      if (!(qty > 0) || qty > cat.UNIT_MAX[unit]) errors.push(`ingredient ${n + 1}: quantity ${ing.qty} ${unit} is not sensible per serving`);
+      if (f.cap) {
+        const same = unit === f.cap.unit || (["slice", "pcs"].includes(unit) && ["slice", "pcs"].includes(f.cap.unit));
+        if (!same) errors.push(`ingredient ${n + 1}: "${id}" must be measured in ${f.cap.unit} (it has a cap)`);
+        else if (qty > f.cap.qty) errors.push(`ingredient ${n + 1}: ${qty} ${unit} of "${id}" is over the cap of ${f.cap.qty} ${f.cap.unit} per serving`);
+      }
+      if (f.cat === "sugar") sugar += qty * (SUGAR_TBSP[unit] ?? 1);
+    }
+    ings.forEach((ing, n) => { if (ing && ing.note != null) errors.push(...scanText(ing.note, ids, index, `ingredient ${n + 1} note`)); });
+    if (sugar > 2 + 1e-9) errors.push("ingredients: more than one portion of sugar per serving (max 2 tbsp of sugars and syrups)");
+
+    // Tools
+    const toolIds = new Set(cat.TOOLS.map((t) => t.id));
+    const tools = Array.isArray(m.tools) ? m.tools : [];
+    for (const t of tools) if (!toolIds.has(t)) errors.push(`tools: unknown tool "${t}"`);
+    if (new Set(tools).size !== tools.length) errors.push("tools: listed twice");
+
+    // Seasons: meal seasons ∩ every ingredient's seasons
+    let seasons = Array.isArray(m.seasons) && m.seasons.length ? m.seasons.filter((s) => cat.SEASONS.includes(s)) : cat.SEASONS.slice();
+    if (Array.isArray(m.seasons) && m.seasons.some((s) => !cat.SEASONS.includes(s))) errors.push("seasons: unknown season");
+    for (const id of ids) {
+      const f = index.byId.get(id);
+      if (f.season) seasons = seasons.filter((s) => f.season.includes(s));
+    }
+    if (!seasons.length) errors.push("seasons: the ingredients are never in season together");
+    out.seasons = seasons;
+
+    // 3-5. Text
+    errors.push(...scanText(m.title, ids, index, "title"));
+    if (m.description) errors.push(...scanText(m.description, ids, index, "description"));
+    const timing = Array.isArray(m.steps) && m.steps.length ? m.steps : m.phases;
+    if (!timing) errors.push("timing: needs phases or steps");
+    else {
+      const t = computeTimes(timing);
+      errors.push(...t.errors);
+      out.times = { active: t.active, oven: t.oven, wait: t.wait, total: t.total, dayAhead: t.dayAhead };
+      if (t.oven > 0 && !tools.includes("oven") && !tools.includes("airfryer")) errors.push("tools: uses oven time but no oven or airfryer");
+    }
+    if (Array.isArray(m.phases)) m.phases.forEach((p, i) => { if (p && p.label) errors.push(...scanText(p.label, ids, index, `phase ${i + 1}`)); });
+    if (m.steps) {
+      if (!Array.isArray(m.steps)) errors.push("steps: must be a list");
+      else m.steps.forEach((s, i) => {
+        if (typeof s.text !== "string" || !s.text.trim() || s.text.length > 600) errors.push(`step ${i + 1}: text missing or too long`);
+        errors.push(...scanText(s.text, ids, index, `step ${i + 1}`));
+      });
+      // every ingredient should be used somewhere in the steps (not a safety rule, a quality rule)
+      if (opts.requireAllUsed) {
+        const used = new Set();
+        m.steps.forEach((s) => String(s.text || "").replace(/\[\[\s*([a-z0-9_]+)\s*\]\]/gi, (x, id) => used.add(id)));
+        for (const id of ids) if (!used.has(id) && id !== "salt" && id !== "black_pepper" && id !== "water") errors.push(`steps: ingredient "${id}" is never used`);
+      }
+    }
+    if (m.tips) (Array.isArray(m.tips) ? m.tips : [m.tips]).forEach((tip, i) => errors.push(...scanText(tip, ids, index, `tip ${i + 1}`)));
+    return { ok: errors.length === 0, errors, meal: out };
+  }
+
+  /**
+   * Checks that depend on the user: kitchen tools, dislikes, filters. Returns a list of reasons the meal
+   * does not fit (empty = fits). Each reason has a key so the app can explain "nothing to show".
+   */
+  function contextCheck(meal, ctx) {
+    const reasons = [];
+    const f = ctx.filters || {};
+    const t = meal.times || {};
+    if (ctx.tools) for (const tool of meal.tools || []) if (!ctx.tools.has(tool)) reasons.push({ key: "tool:" + tool, text: "needs a tool you don't have" });
+    if (ctx.dislikes) for (const ing of meal.ingredients || []) if (ctx.dislikes.has(ing.id)) reasons.push({ key: "dislike:" + ing.id, text: "contains something you dislike" });
+    if (f.totalMax != null && t.total > f.totalMax) reasons.push({ key: "filter:total", text: "total time" });
+    if (f.activeMax != null && t.active > f.activeMax) reasons.push({ key: "filter:active", text: "active time" });
+    if (f.ovenMax != null && t.oven > f.ovenMax) reasons.push({ key: "filter:oven", text: "oven time" });
+    if (f.waitMax != null && t.wait > f.waitMax) reasons.push({ key: "filter:wait", text: "waiting time" });
+    if (f.season && f.season !== "any" && !(meal.seasons || []).includes(f.season)) reasons.push({ key: "filter:season", text: "season" });
+    if (f.stayHome) {
+      for (const ing of meal.ingredients || []) {
+        if (ing.id === "water") continue;
+        if (!ctx.products || !ctx.products.has(ing.id)) { reasons.push({ key: "filter:home", text: "not everything is in your kitchen" }); break; }
+      }
+    }
+    return reasons;
+  }
+
+  const api = { buildIndex, scanText, validateMeal, contextCheck, computeTimes, tokens, singular, RISK_SUBSTRINGS };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.FodmapValidator = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Original SVG art for the app: item icons, the Italian kitchen, the animals and the meal placeholder.
+ * Everything here is fixed art built by the page; nothing comes from Claude or from saved data. */
+(function (root) {
+  const svg = (vb, body, cls) => `<svg viewBox="${vb}" ${cls ? `class="${cls}"` : ""} aria-hidden="true" focusable="false">${body}</svg>`;
+
+  // ---------- Food icons: a few base shapes, coloured per category ----------
+  const SH = {
+    jar: (a, b) => `<rect x="12" y="14" width="24" height="28" rx="5" fill="${a}"/><rect x="11" y="9" width="26" height="7" rx="2" fill="${b}"/><rect x="15" y="22" width="18" height="10" rx="2" fill="#fff" opacity=".75"/>`,
+    can: (a, b) => `<rect x="12" y="11" width="24" height="30" rx="3" fill="${a}"/><ellipse cx="24" cy="11" rx="12" ry="3.5" fill="${b}"/><rect x="12" y="20" width="24" height="11" fill="#fff" opacity=".7"/>`,
+    bottle: (a, b) => `<rect x="20" y="5" width="8" height="9" rx="1.5" fill="${b}"/><path d="M17 16q7-5 14 0v24q0 3-3 3h-8q-3 0-3-3z" fill="${a}"/><rect x="18" y="26" width="12" height="8" rx="1" fill="#fff" opacity=".75"/>`,
+    bag: (a, b) => `<path d="M12 14l3-5h18l3 5v26q0 3-3 3H15q-3 0-3-3z" fill="${a}"/><path d="M15 9h18l-2 5H17z" fill="${b}"/><circle cx="24" cy="28" r="6" fill="#fff" opacity=".75"/>`,
+    box: (a, b) => `<rect x="10" y="10" width="28" height="32" rx="2" fill="${a}"/><rect x="10" y="10" width="28" height="6" fill="${b}"/><rect x="14" y="21" width="20" height="13" rx="2" fill="#fff" opacity=".75"/>`,
+    carton: (a, b) => `<path d="M14 15l4-8h12l4 8v27H14z" fill="${a}"/><path d="M18 7h12l4 8H14z" fill="${b}"/><rect x="17" y="24" width="14" height="10" rx="1" fill="#fff" opacity=".75"/>`,
+    cup: (a, b) => `<path d="M12 16h24l-3 26H15z" fill="${a}"/><rect x="10" y="12" width="28" height="5" rx="2" fill="${b}"/><rect x="16" y="24" width="16" height="7" rx="1" fill="#fff" opacity=".7"/>`,
+    fish: (a, b) => `<path d="M6 24q12-13 28 0q-16 13-28 0z" fill="${a}"/><path d="M33 24l9-8v16z" fill="${b}"/><circle cx="13" cy="22" r="1.8" fill="#222"/><path d="M20 18q3 6 0 12" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`,
+    meat: (a, b) => `<path d="M10 22q2-12 16-12q14 0 13 14q-1 12-14 13q-14 0-15-15z" fill="${a}"/><path d="M15 23q2-7 10-7q8 0 8 8" stroke="${b}" stroke-width="3" fill="none"/><circle cx="31" cy="30" r="3" fill="#f4ede4"/>`,
+    cheese: (a, b) => `<path d="M6 34l30-20 6 6v14z" fill="${a}"/><path d="M6 34h36v6H6z" fill="${b}"/><circle cx="25" cy="29" r="2.5" fill="${b}"/><circle cx="34" cy="25" r="1.8" fill="${b}"/>`,
+    bread: (a, b) => `<path d="M8 30q0-14 16-14q16 0 16 14v8H8z" fill="${a}"/><path d="M15 22l3 6M23 20l3 6M31 22l3 6" stroke="${b}" stroke-width="2.2" stroke-linecap="round"/>`,
+    herb: (a, b) => `<path d="M24 42V12" stroke="${b}" stroke-width="2.5"/><ellipse cx="17" cy="18" rx="6" ry="3.5" transform="rotate(-30 17 18)" fill="${a}"/><ellipse cx="31" cy="22" rx="6" ry="3.5" transform="rotate(30 31 22)" fill="${a}"/><ellipse cx="17" cy="29" rx="6" ry="3.5" transform="rotate(-30 17 29)" fill="${a}"/><ellipse cx="31" cy="33" rx="6" ry="3.5" transform="rotate(30 31 33)" fill="${a}"/><ellipse cx="24" cy="11" rx="3.5" ry="5" fill="${a}"/>`,
+    potato: (a, b) => `<path d="M9 27q0-12 15-13q16 0 16 12q0 12-16 12q-15 0-15-11z" fill="${a}"/><circle cx="18" cy="24" r="1.4" fill="${b}"/><circle cx="29" cy="22" r="1.4" fill="${b}"/><circle cx="25" cy="31" r="1.4" fill="${b}"/>`,
+    pasta: (a, b) => `<path d="M10 30q4-8 8 0t8 0t8 0t6-2M10 22q4-8 8 0t8 0t8 0t6-2" stroke="${a}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M8 36h32" stroke="${b}" stroke-width="3" stroke-linecap="round"/>`,
+    spice: (a, b) => `<rect x="15" y="16" width="18" height="26" rx="3" fill="${a}"/><path d="M15 16q9-7 18 0z" fill="${b}"/><rect x="15" y="12" width="18" height="5" rx="1.5" fill="${b}"/><circle cx="21" cy="14" r=".9" fill="#fff"/><circle cx="27" cy="14" r=".9" fill="#fff"/>`,
+    sugar: (a, b) => `<rect x="10" y="24" width="13" height="13" rx="2" fill="${a}" stroke="${b}"/><rect x="25" y="24" width="13" height="13" rx="2" fill="${a}" stroke="${b}"/><rect x="17" y="11" width="13" height="13" rx="2" fill="${a}" stroke="${b}"/>`,
+    nut: (a, b) => `<path d="M24 8q12 10 0 32q-12-22 0-32z" fill="${a}"/><path d="M24 12v24" stroke="${b}" stroke-width="1.5"/>`,
+    bar: (a, b) => `<rect x="10" y="12" width="28" height="26" rx="2" fill="${a}"/><path d="M19 12v26M29 12v26M10 21h28M10 30h28" stroke="${b}" stroke-width="1.5"/>`,
+    glass: (a, b) => `<path d="M13 10h22l-3 32H16z" fill="#dfeaf1" opacity=".8"/><path d="M14.5 20h19l-2 21H16.5z" fill="${a}"/><rect x="28" y="5" width="2.5" height="18" rx="1" fill="${b}" transform="rotate(15 29 14)"/>`,
+    mug: (a, b) => `<rect x="10" y="16" width="22" height="24" rx="4" fill="${a}"/><path d="M32 21q8 0 8 7t-8 7" stroke="${a}" stroke-width="3.5" fill="none"/><path d="M16 8q3 4 0 7M23 8q3 4 0 7" stroke="${b}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    candy: (a, b) => `<ellipse cx="24" cy="24" rx="10" ry="7" fill="${a}"/><path d="M14 24l-8-6v12zM34 24l8-6v12z" fill="${b}"/>`,
+    cookie: (a, b) => `<circle cx="24" cy="24" r="15" fill="${a}"/><circle cx="19" cy="19" r="2" fill="${b}"/><circle cx="29" cy="22" r="2" fill="${b}"/><circle cx="22" cy="30" r="2" fill="${b}"/><circle cx="31" cy="31" r="1.6" fill="${b}"/>`,
+    cone: (a, b) => `<circle cx="24" cy="17" r="9" fill="${a}"/><path d="M15 21h18l-9 22z" fill="${b}"/>`,
+    cube: (a, b) => `<path d="M10 18l14-7 14 7v16l-14 7-14-7z" fill="${a}"/><path d="M10 18l14 7 14-7M24 25v16" stroke="${b}" stroke-width="1.5" fill="none"/>`,
+    bowl: (a, b) => `<path d="M7 22h34q-2 16-17 16T7 22z" fill="${a}"/><path d="M14 22q3-9 6 0M21 22q3-11 6 0M28 22q3-9 6 0" stroke="${b}" stroke-width="2.2" fill="none"/>`,
+    drop: (a, b) => `<path d="M24 7q13 17 13 24a13 13 0 0 1-26 0q0-7 13-24z" fill="${a}"/><path d="M18 31q0 5 5 6" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
+    egg: (a, b) => `<ellipse cx="24" cy="26" rx="11" ry="14" fill="${a}" stroke="${b}" stroke-width="1.5"/>`,
+    fruit: (a, b) => `<circle cx="24" cy="27" r="13" fill="${a}"/><path d="M24 14q2-6 8-7q-1 6-8 7z" fill="${b}"/>`,
+    veg: (a, b) => `<path d="M24 42L16 18h16z" fill="${a}"/><path d="M24 18l-6-10M24 18V7M24 18l6-10" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/>`,
+    leaf: (a, b) => `<path d="M10 38q0-28 28-28q0 28-28 28z" fill="${a}"/><path d="M10 38L32 16" stroke="${b}" stroke-width="2"/>`,
+  };
+  const CAT = {
+    potato: ["potato", "#c89a5b", "#8a6233"], fries: ["box", "#f2c14e", "#d7382b"], pasta: ["pasta", "#f0c24b", "#b98a2c"], noodle: ["bowl", "#e9e2cf", "#c9a24a"],
+    flour: ["bag", "#efe6d5", "#b99a6b"], grain: ["bag", "#e3c98c", "#9b7a3d"], baking: ["box", "#f3d9a8", "#c8553d"], stock: ["jar", "#e8b04a", "#7a4b1f"],
+    bread: ["bread", "#d49a52", "#8e5a24"], cracker: ["box", "#e8c98e", "#9b6b2f"], cereal: ["box", "#f2c14e", "#3d6b9e"], spread: ["jar", "#d7382b", "#f2b632"],
+    nut: ["nut", "#b9824b", "#7b4f26"], snack: ["bag", "#f2b632", "#d7382b"], chocolate: ["bar", "#5b3a29", "#3a2418"], drink: ["glass", "#f29e4c", "#d7382b"],
+    tea: ["mug", "#5d8a52", "#b3c7ad"], coffee: ["mug", "#6b4a35", "#c7b09b"], fruit: ["fruit", "#f2994a", "#4f7a3a"], veg: ["leaf", "#4f8a3a", "#2c5221"],
+    legume: ["can", "#c9a45a", "#8a8a8a"], pickle: ["jar", "#7a9a3a", "#3d5a2a"], icecream: ["cone", "#f5b7c5", "#d8a35d"], cheese: ["cheese", "#f5cf55", "#d9a92e"],
+    sweets: ["candy", "#e5577a", "#f2b632"], cookie: ["cookie", "#d9a25f", "#6b4228"], herb: ["herb", "#4f9a46", "#2f5e2a"], spice: ["spice", "#c8553d", "#6d3b22"],
+    sauce: ["bottle", "#d7382b", "#3d5a2a"], fat: ["box", "#f6e27a", "#e0b83a"], oil: ["bottle", "#c9b43a", "#3d5a2a"], sugar: ["sugar", "#ffffff", "#c9b9a0"],
+    tofu: ["cube", "#f1ead7", "#c9bea0"], fish: ["fish", "#7fa7c9", "#4a7193"], meat: ["meat", "#c9564a", "#efd0c4"], milk: ["carton", "#eef3f8", "#3d7ac9"],
+    yoghurt: ["cup", "#f4f1ea", "#7fa7c9"], dessert: ["cup", "#f2d59a", "#c8553d"], cream: ["carton", "#fbf6e9", "#c9a24a"], water: ["drop", "#6fb7e8", "#fff"],
+    egg: ["egg", "#f6ead5", "#d8c3a0"], salt: ["spice", "#f4f4f4", "#7a7a7a"],
+  };
+  function foodIcon(f) {
+    const key = (f && (f.icon && CAT[f.icon] ? f.icon : f.cat)) || "box";
+    const [shape, a, b] = CAT[key] || ["box", "#ddd", "#999"];
+    return svg("0 0 48 48", SH[shape](a, b), "ico");
+  }
+
+  // ---------- Tool icons ----------
+  const M = "#5b6770", L = "#9aa7b0", W = "#e9eef1", C = "#c8553d", K = "#2b2b2b";
+  const T = {
+    hob: `<rect x="5" y="10" width="38" height="30" rx="3" fill="${K}"/><circle cx="16" cy="20" r="5" fill="none" stroke="${C}" stroke-width="2"/><circle cx="32" cy="20" r="4" fill="none" stroke="${L}" stroke-width="2"/><circle cx="16" cy="32" r="4" fill="none" stroke="${L}" stroke-width="2"/><circle cx="32" cy="32" r="5" fill="none" stroke="${L}" stroke-width="2"/>`,
+    oven: `<rect x="6" y="6" width="36" height="36" rx="3" fill="${W}" stroke="${M}" stroke-width="2"/><rect x="11" y="16" width="26" height="20" rx="2" fill="${K}"/><rect x="13" y="18" width="22" height="9" fill="#f29e4c" opacity=".6"/><circle cx="14" cy="11" r="2" fill="${M}"/><circle cx="21" cy="11" r="2" fill="${M}"/>`,
+    microwave: `<rect x="4" y="11" width="40" height="27" rx="3" fill="${W}" stroke="${M}" stroke-width="2"/><rect x="8" y="15" width="24" height="19" rx="2" fill="${K}"/><rect x="35" y="16" width="5" height="3" fill="${M}"/><rect x="35" y="22" width="5" height="3" fill="${M}"/>`,
+    airfryer: `<path d="M12 10h24q4 0 4 5v24q0 4-4 4H12q-4 0-4-4V15q0-5 4-5z" fill="${K}"/><rect x="12" y="24" width="24" height="14" rx="3" fill="${M}"/><rect x="18" y="29" width="12" height="3" rx="1.5" fill="${L}"/><circle cx="24" cy="16" r="3" fill="${C}"/>`,
+    grill: `<rect x="6" y="14" width="30" height="24" rx="3" fill="${K}"/><path d="M11 18v16M17 18v16M23 18v16M29 18v16" stroke="${M}" stroke-width="2"/><rect x="35" y="23" width="10" height="5" rx="2" fill="${M}"/>`,
+    toaster: `<rect x="8" y="16" width="32" height="24" rx="8" fill="${L}"/><rect x="15" y="10" width="7" height="10" rx="1" fill="#d49a52"/><rect x="26" y="10" width="7" height="10" rx="1" fill="#d49a52"/><rect x="40" y="24" width="4" height="6" fill="${M}"/>`,
+    kettle: `<path d="M13 18q11-10 22 0l3 22H10z" fill="${C}"/><path d="M15 14q9-8 18 0" stroke="${M}" stroke-width="3" fill="none"/><path d="M10 26l-6-4" stroke="${C}" stroke-width="4" stroke-linecap="round"/>`,
+    pan: `<ellipse cx="20" cy="28" rx="15" ry="7" fill="${K}"/><ellipse cx="20" cy="26" rx="13" ry="5" fill="${M}"/><path d="M34 26l11-4" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,
+    saucepan: `<rect x="8" y="18" width="24" height="18" rx="3" fill="${L}"/><rect x="7" y="16" width="26" height="4" rx="2" fill="${M}"/><path d="M33 20h12" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,
+    pot: `<rect x="8" y="16" width="32" height="24" rx="4" fill="#b8733f"/><rect x="6" y="13" width="36" height="5" rx="2.5" fill="#8f5628"/><rect x="2" y="20" width="6" height="4" rx="2" fill="#8f5628"/><rect x="40" y="20" width="6" height="4" rx="2" fill="#8f5628"/>`,
+    wok: `<path d="M4 20h34q-2 16-17 16T4 20z" fill="${K}"/><path d="M38 21l8-3" stroke="#8a6233" stroke-width="4" stroke-linecap="round"/>`,
+    casserole: `<path d="M8 20h32v14q0 6-6 6H14q-6 0-6-6z" fill="${C}"/><path d="M8 20q16-10 32 0z" fill="#a8432f"/><rect x="21" y="11" width="6" height="4" rx="2" fill="${K}"/>`,
+    tray: `<path d="M4 30l6-10h28l6 10z" fill="${L}"/><rect x="4" y="30" width="40" height="4" rx="1" fill="${M}"/>`,
+    ovendish: `<path d="M6 22h36l-4 14H10z" fill="#e9ddc8"/><rect x="3" y="20" width="42" height="4" rx="2" fill="#cdbb9b"/><path d="M12 26h24" stroke="#d49a52" stroke-width="3"/>`,
+    tin: `<rect x="8" y="18" width="32" height="18" rx="2" fill="${L}"/><rect x="6" y="16" width="36" height="4" rx="1" fill="${M}"/>`,
+    muffin: `<rect x="6" y="18" width="36" height="18" rx="3" fill="${L}"/><circle cx="15" cy="24" r="4" fill="${M}"/><circle cx="24" cy="24" r="4" fill="${M}"/><circle cx="33" cy="24" r="4" fill="${M}"/><circle cx="15" cy="31" r="4" fill="${M}"/><circle cx="24" cy="31" r="4" fill="${M}"/><circle cx="33" cy="31" r="4" fill="${M}"/>`,
+    stone: `<ellipse cx="24" cy="28" rx="19" ry="9" fill="#b98a60"/><ellipse cx="24" cy="26" rx="19" ry="9" fill="#d8b38a"/>`,
+    blender: `<path d="M15 6h18l-3 24H18z" fill="#dfeaf1" stroke="${M}" stroke-width="1.5"/><rect x="13" y="30" width="22" height="12" rx="3" fill="${K}"/><circle cx="24" cy="36" r="2.5" fill="${C}"/>`,
+    stickblender: `<rect x="20" y="4" width="9" height="22" rx="4" fill="${W}" stroke="${M}" stroke-width="1.5"/><rect x="22.5" y="26" width="4" height="12" fill="${L}"/><path d="M18 38h13l-2 5h-9z" fill="${M}"/>`,
+    processor: `<rect x="10" y="30" width="28" height="12" rx="3" fill="${W}" stroke="${M}" stroke-width="1.5"/><path d="M12 30V12q0-4 4-4h16q4 0 4 4v18" fill="#dfeaf1" stroke="${M}" stroke-width="1.5"/><rect x="28" y="4" width="6" height="8" fill="${M}"/>`,
+    mixer: `<path d="M8 14q0-6 6-6h18q6 0 6 6v4H8z" fill="${C}"/><path d="M16 18v14M24 18v14" stroke="${L}" stroke-width="2"/><ellipse cx="16" cy="35" rx="3" ry="5" fill="none" stroke="${L}" stroke-width="2"/><ellipse cx="24" cy="35" rx="3" ry="5" fill="none" stroke="${L}" stroke-width="2"/>`,
+    whisk: `<path d="M24 4v14" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M24 18q-10 6-4 24q4 2 8 0q6-18-4-24M24 18v24" stroke="${L}" stroke-width="1.8" fill="none"/>`,
+    grater: `<path d="M14 10h20l4 32H10z" fill="${L}"/><rect x="18" y="4" width="12" height="6" rx="3" fill="${K}"/><g fill="${K}"><circle cx="18" cy="20" r="1.2"/><circle cx="24" cy="20" r="1.2"/><circle cx="30" cy="20" r="1.2"/><circle cx="17" cy="28" r="1.2"/><circle cx="24" cy="28" r="1.2"/><circle cx="31" cy="28" r="1.2"/><circle cx="16" cy="36" r="1.2"/><circle cx="24" cy="36" r="1.2"/><circle cx="32" cy="36" r="1.2"/></g>`,
+    peeler: `<rect x="21" y="22" width="7" height="22" rx="3" fill="${C}"/><path d="M17 6h15v14q0 3-3 3h-9q-3 0-3-3z" fill="none" stroke="${L}" stroke-width="2.5"/><path d="M24 8v12" stroke="${M}" stroke-width="2"/>`,
+    sieve: `<circle cx="20" cy="24" r="13" fill="#dfeaf1" stroke="${M}" stroke-width="2"/><path d="M12 18h16M10 24h20M12 30h16M16 12v24M20 11v26M24 12v24" stroke="${L}" stroke-width=".8"/><path d="M33 24h12" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>`,
+    bowl: `<path d="M5 20h38q-2 18-19 18T5 20z" fill="#e9ddc8"/><path d="M5 20h38" stroke="#cdbb9b" stroke-width="3" stroke-linecap="round"/>`,
+    jug: `<path d="M12 10h20l2 30H12z" fill="#dfeaf1" stroke="${M}" stroke-width="1.5"/><path d="M34 16q8 0 8 8t-8 8" stroke="${M}" stroke-width="3" fill="none"/><path d="M16 18h6M16 25h6M16 32h6" stroke="${M}" stroke-width="1.5"/>`,
+    scale: `<rect x="6" y="22" width="36" height="18" rx="4" fill="${W}" stroke="${M}" stroke-width="1.5"/><rect x="14" y="28" width="20" height="7" rx="1" fill="${K}"/><ellipse cx="24" cy="18" rx="17" ry="4" fill="${L}"/>`,
+    rollingpin: `<rect x="10" y="19" width="28" height="10" rx="5" fill="#d8b38a"/><rect x="2" y="21.5" width="9" height="5" rx="2.5" fill="#a77b4f"/><rect x="37" y="21.5" width="9" height="5" rx="2.5" fill="#a77b4f"/>`,
+    steamer: `<ellipse cx="24" cy="30" rx="18" ry="8" fill="#d8b38a"/><rect x="6" y="22" width="36" height="8" fill="#c79b6b"/><ellipse cx="24" cy="22" rx="18" ry="6" fill="#e5c39a"/><path d="M18 14q3 3 0 6M26 12q3 3 0 6" stroke="${L}" stroke-width="2" fill="none"/>`,
+    slowcooker: `<rect x="8" y="18" width="32" height="22" rx="8" fill="${K}"/><ellipse cx="24" cy="18" rx="15" ry="5" fill="#dfeaf1" stroke="${M}"/><rect x="21" y="10" width="6" height="5" rx="2" fill="${M}"/><circle cx="24" cy="31" r="3" fill="${C}"/>`,
+    pressure: `<rect x="8" y="18" width="32" height="22" rx="4" fill="${L}"/><path d="M8 18q16-9 32 0z" fill="${M}"/><path d="M30 14l14-4" stroke="${K}" stroke-width="4" stroke-linecap="round"/><rect x="22" y="8" width="4" height="6" fill="${C}"/>`,
+    waffle: `<rect x="6" y="16" width="36" height="24" rx="5" fill="${K}"/><rect x="11" y="21" width="26" height="14" rx="2" fill="#d49a52"/><path d="M17 21v14M24 21v14M31 21v14M11 28h26" stroke="#a87436" stroke-width="1.5"/>`,
+    sandwich: `<path d="M6 30q0-14 18-14t18 14v8H6z" fill="${C}"/><rect x="6" y="30" width="36" height="8" fill="${K}"/><rect x="18" y="20" width="12" height="3" rx="1.5" fill="${L}"/>`,
+    mortar: `<path d="M8 24h32q-2 16-16 16T8 24z" fill="#b8b2a7"/><rect x="6" y="21" width="36" height="5" rx="2.5" fill="#9b958a"/><path d="M28 22l10-16" stroke="#7d776d" stroke-width="6" stroke-linecap="round"/>`,
+    thermo: `<circle cx="16" cy="16" r="10" fill="${W}" stroke="${M}" stroke-width="2"/><path d="M16 16l5-4" stroke="${C}" stroke-width="2"/><path d="M22 22l20 20" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`,
+    skewer: `<path d="M6 42L42 6" stroke="#a77b4f" stroke-width="2.5"/><circle cx="16" cy="32" r="4" fill="${C}"/><rect x="21" y="23" width="7" height="7" rx="1.5" fill="#c9564a" transform="rotate(45 24.5 26.5)"/><circle cx="32" cy="16" r="4" fill="#4f8a3a"/>`,
+    paper: `<rect x="6" y="18" width="30" height="14" rx="7" fill="#f4ecd8"/><ellipse cx="36" cy="25" rx="5" ry="7" fill="#e2d6b9"/><path d="M8 32l-2 10h22l2-10" fill="#f4ecd8"/>`,
+    foil: `<rect x="6" y="18" width="30" height="14" rx="7" fill="#cfd6db"/><ellipse cx="36" cy="25" rx="5" ry="7" fill="#aeb8bf"/><path d="M8 32l-2 10h22l2-10" fill="#e3e8eb"/>`,
+    film: `<rect x="6" y="18" width="30" height="14" rx="7" fill="#e6f1f7"/><ellipse cx="36" cy="25" rx="5" ry="7" fill="#c3dbe8"/><path d="M8 32l-2 10h22l2-10" fill="#eef6fa" opacity=".8"/>`,
+  };
+  const toolIcon = (t) => svg("0 0 48 48", T[t && t.icon] || T.bowl, "ico");
+
+  // ---------- UI icons ----------
+  const UI = {
+    discover: `<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/>`,
+    heart: `<path d="M12 20.5s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 7.5 3.3c0 5.4-7.5 10-7.5 10z" fill="currentColor"/>`,
+    heartline: `<path d="M12 20.5s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 7.5 3.3c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="2"/>`,
+    star: `<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor"/>`,
+    starline: `<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+    trash: `<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    undo: `<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    kitchen: `<path d="M5 10h14v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM3 10h18M9 6c0-2 2-2 2-4M13 6c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    cart: `<path d="M3 4h3l2.5 11h10l2-8H7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/>`,
+    list: `<path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/>`,
+    filter: `<path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    back: `<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    clock: `<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    hand: `<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5a1.4 1.4 0 0 1 2.3-1.6L8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    flame: `<path d="M12 21c-4 0-6-2.6-6-6 0-4 4-6 3-11 3 2 7 5.5 7 10 0-1.5-.5-2.5-1.5-3.2.3 3-1.5 4-1.5 6a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+    oven: `<rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7h.01M11 7h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    hourglass: `<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+    leaf: `<path d="M5 19C5 9 11 5 20 5c0 9-4 15-14 15M5 19l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    moon: `<path d="M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+    plus: `<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+    minus: `<path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+    check: `<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    camera: `<path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>`,
+    play: `<path d="M8 5l11 7-11 7z" fill="currentColor"/>`,
+    pause: `<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/>`,
+    search: `<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+    house: `<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+    shield: `<path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+    pot: `<path d="M5 10h14v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  };
+  const ui = (k, cls) => svg("0 0 24 24", UI[k] || "", cls || "ui");
+
+  // ---------- The kitchen wall (window, hills, pans, chili ristra, basil) ----------
+  const kitchenWall = () => svg("0 0 400 170", `
+    <defs>
+      <linearGradient id="kw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ea"/><stop offset="1" stop-color="#f6e7c5"/></linearGradient>
+      <linearGradient id="kw-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wall1)"/><stop offset="1" stop-color="var(--wall2)"/></linearGradient>
+      <pattern id="kw-tile" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f4f1e8"/><path d="M10 2l8 8-8 8-8-8z" fill="#2f6fa3"/><circle cx="10" cy="10" r="2.6" fill="#f2b632"/></pattern>
+    </defs>
+    <rect width="400" height="170" fill="url(#kw-wall)"/>
+    <g transform="translate(150 18)">
+      <path d="M0 120V48a50 50 0 0 1 100 0v72z" fill="#7a5233"/>
+      <path d="M8 116V49a42 42 0 0 1 84 0v67z" fill="url(#kw-sky)"/>
+      <circle cx="70" cy="40" r="11" fill="#ffd26a"/>
+      <path d="M8 96q22-22 46-6t38-10v36H8z" fill="#9db86b"/>
+      <path d="M8 106q30-14 60-2t24-6v18H8z" fill="#6f9a4a"/>
+      <g fill="#2f5a2a"><path d="M25 104q-5-26 3-40q8 14 3 40z"/><path d="M38 108q-4-20 2-32q6 12 2 32z"/><path d="M80 100q-4-22 3-34q6 12 2 34z"/></g>
+      <path d="M50 8v108M8 70h84" stroke="#7a5233" stroke-width="4"/>
+      <rect x="-6" y="116" width="112" height="8" rx="2" fill="#8f6440"/>
+      <g transform="translate(70 96)"><path d="M0 20h22l-3 14H3z" fill="#c8553d"/><ellipse cx="6" cy="14" rx="7" ry="5" fill="#4f9a46"/><ellipse cx="16" cy="12" rx="7" ry="5" fill="#5fae52"/><ellipse cx="11" cy="7" rx="6" ry="5" fill="#4f9a46"/></g>
+    </g>
+    <g transform="translate(30 22)">
+      <rect x="0" y="0" width="100" height="6" rx="2" fill="#8f6440"/>
+      <g stroke="#7a5233" stroke-width="2"><path d="M18 6v14M50 6v10M82 6v16"/></g>
+      <g transform="translate(6 20)"><circle cx="12" cy="18" r="16" fill="#c27a43"/><circle cx="12" cy="18" r="11" fill="#d9925a"/><rect x="9" y="-2" width="6" height="8" rx="2" fill="#7a4a24"/></g>
+      <g transform="translate(40 16)"><rect x="0" y="6" width="22" height="18" rx="3" fill="#c27a43"/><rect x="-3" y="4" width="28" height="4" rx="2" fill="#a2622f"/><path d="M8 0h6" stroke="#7a4a24" stroke-width="3"/></g>
+      <g transform="translate(72 22)"><ellipse cx="10" cy="22" rx="14" ry="5" fill="#a2622f"/><path d="M-4 22q14 14 28 0z" fill="#c27a43"/></g>
+    </g>
+    <g transform="translate(300 18)">
+      <path d="M20 0v108" stroke="#c9a45a" stroke-width="2"/>
+      ${[8, 22, 36, 50, 64, 78, 92].map((y, i) => `<path d="M20 ${y}q${i % 2 ? 14 : -14} 4 ${i % 2 ? 6 : -6} 16" stroke="#d7382b" stroke-width="7" stroke-linecap="round" fill="none"/>`).join("")}
+      <path d="M20 108l-5 8h10z" fill="#c9a45a"/>
+    </g>
+    <g transform="translate(345 30)"><circle cx="20" cy="20" r="18" fill="#f4f1e8" stroke="#7a5233" stroke-width="3"/><path d="M20 8v12l8 5" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
+    <rect y="148" width="400" height="22" fill="url(#kw-tile)"/>
+  `, "wall");
+
+  // ---------- Animals ----------
+  const cat = () => svg("0 0 120 80", `
+    <g class="cat-body">
+      <path class="cat-tail" d="M18 40q-16-6-12-26" stroke="#e08a3c" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <ellipse cx="52" cy="44" rx="34" ry="17" fill="#f09a48"/>
+      <path d="M30 34q8-6 16 0M46 32q8-6 16 0M62 34q8-6 14 0" stroke="#d07428" stroke-width="3" fill="none"/>
+      <g class="leg l1"><rect x="26" y="52" width="8" height="22" rx="4" fill="#e08a3c"/></g>
+      <g class="leg l2"><rect x="40" y="52" width="8" height="22" rx="4" fill="#f09a48"/></g>
+      <g class="leg l3"><rect x="62" y="52" width="8" height="22" rx="4" fill="#e08a3c"/></g>
+      <g class="leg l4"><rect x="74" y="52" width="8" height="22" rx="4" fill="#f09a48"/></g>
+      <g transform="translate(78 14)">
+        <path d="M4 10L8 -6 16 6zM22 6L30 -6 32 12z" fill="#e08a3c"/>
+        <circle cx="18" cy="16" r="15" fill="#f09a48"/>
+        <circle cx="13" cy="14" r="2.4" fill="#2b2b2b"/><circle cx="24" cy="14" r="2.4" fill="#2b2b2b"/>
+        <path d="M17 19l2 2 2-2" fill="#d7382b"/>
+        <path d="M6 20h-8M6 23l-8 3M30 20h8M30 23l8 3" stroke="#7a4a24" stroke-width="1"/>
+      </g>
+    </g>`, "cat");
+  const parrot = () => svg("0 0 80 80", `
+    <g class="parrot-body">
+      <path d="M34 54l-6 22 8-4 4 6 2-24z" fill="#2f6fa3"/>
+      <ellipse cx="40" cy="40" rx="15" ry="20" fill="#3aa856"/>
+      <path class="wing" d="M30 34q-24 0-24 22q14-4 26-10z" fill="#2c8a45"/>
+      <path class="wing w2" d="M50 34q24 0 24 22q-14-4-26-10z" fill="#2c8a45"/>
+      <circle cx="40" cy="20" r="12" fill="#d7382b"/>
+      <circle cx="44" cy="17" r="3" fill="#fff"/><circle cx="45" cy="17" r="1.5" fill="#2b2b2b"/>
+      <path d="M50 20q8 2 4 10q-3-4-6-4z" fill="#f2b632"/>
+      <path d="M34 58l-3 8M46 58l3 8" stroke="#7a5233" stroke-width="2"/>
+    </g>`, "parrot");
+
+  // ---------- Meal placeholder: a plate with blobs coloured by what is on it ----------
+  const BLOB = { meat: "#c9564a", fish: "#e8907a", tofu: "#efe3c4", cheese: "#f5cf55", potato: "#e3b46b", fries: "#f2c14e", pasta: "#f0c24b", noodle: "#efe0b8",
+    bread: "#d49a52", cracker: "#e8c98e", grain: "#e3c98c", veg: "#5f9a46", herb: "#4f9a46", fruit: "#f2994a", sauce: "#d7382b", pickle: "#8aaa45", yoghurt: "#f7f3ea", milk: "#f7f3ea", cream: "#fbf6e9", cereal: "#f2c14e", spread: "#d7382b", dessert: "#f2d59a" };
+  function placeholder(meal, byId) {
+    const cats = [];
+    for (const ing of (meal && meal.ingredients) || []) {
+      const f = byId.get(ing.id);
+      if (f && BLOB[f.cat] && !cats.includes(f.cat)) cats.push(f.cat);
+    }
+    const seed = [...String(meal && meal.title || "")].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const pos = [[-34, -20], [26, -26], [-8, 26], [36, 18], [-40, 22], [4, -2]];
+    const blobs = cats.slice(0, 6).map((c, i) => {
+      const [x, y] = pos[(i + seed) % pos.length];
+      const r = 24 - i * 2;
+      return `<ellipse cx="${200 + x}" cy="${150 + y}" rx="${r + 4}" ry="${r}" fill="${BLOB[c]}" transform="rotate(${(seed + i * 47) % 180} ${200 + x} ${150 + y})"/>`;
+    }).join("");
+    const type = meal && meal.mealType;
+    const motif = type === "breakfast" ? `<circle cx="330" cy="56" r="22" fill="#ffd26a"/><g stroke="#ffd26a" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M${330 + 30 * Math.cos(a * Math.PI / 180)} ${56 + 30 * Math.sin(a * Math.PI / 180)}l${8 * Math.cos(a * Math.PI / 180)} ${8 * Math.sin(a * Math.PI / 180)}"/>`).join("")}</g>`
+      : type === "dinner" ? `<rect x="318" y="40" width="12" height="50" rx="3" fill="#f4f1e8"/><path d="M324 22q8 10 0 16q-8-6 0-16z" fill="#f2b632"/>`
+      : type === "snack" ? `<circle cx="66" cy="62" r="14" fill="#f5b7c5"/><circle cx="88" cy="52" r="10" fill="#9fd0ea"/>`
+      : `<path d="M320 40l20 50M352 40l-20 50" stroke="#7a5233" stroke-width="5" stroke-linecap="round"/>`;
+    return svg("0 0 400 300", `
+      <rect x="-200" width="800" height="300" fill="var(--card-bg)"/>
+      <path d="M-200 230h800v70H-200z" fill="var(--table)"/>
+      <path d="M-200 238h800" stroke="#fff" stroke-opacity=".35" stroke-width="10" stroke-dasharray="20 20"/>
+      ${motif}
+      <ellipse cx="200" cy="172" rx="128" ry="54" fill="#000" opacity=".12"/>
+      <ellipse cx="200" cy="158" rx="126" ry="56" fill="#fff"/>
+      <ellipse cx="200" cy="156" rx="96" ry="40" fill="#f3efe6"/>
+      <g transform="translate(0 -6) scale(1 .62) translate(0 96)">${blobs || `<circle cx="200" cy="150" r="30" fill="#e3c98c"/>`}</g>
+      <path d="M58 120v80M50 120v24q8 8 16 0v-24" stroke="#9aa7b0" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M344 118q12 30 0 50v34" stroke="#9aa7b0" stroke-width="4" fill="none" stroke-linecap="round"/>
+    `, "ph").replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
+  }
+
+  const api = { foodIcon, toolIcon, ui, kitchenWall, cat, parrot, placeholder };
+  root.FodmapArt = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/*
+ * Prompts for Claude (via the artifact's `sample` capability) and the deterministic handling of its answers.
+ * Claude has no memory, so every prompt carries the rules, the allowed foods (by id), the tools and the filters.
+ * Nothing Claude writes is trusted: every meal goes through FodmapValidator.validateMeal before it is shown.
+ */
+(function (root) {
+  const isNode = typeof module !== "undefined" && module.exports;
+  const V = isNode ? require("./validator.js") : root.FodmapValidator;
+  const C = isNode ? require("./catalog.js") : root.FodmapCatalog;
+
+  const CAT_LABEL = {
+    potato: "Potatoes", fries: "Potatoes", pasta: "Pasta and noodles", noodle: "Pasta and noodles", flour: "Flour and starch", grain: "Grains",
+    baking: "Baking", stock: "Stock", bread: "Bread", cracker: "Crackers and crispbread", cereal: "Breakfast cereal", spread: "Spreads and sandwich fillings",
+    snack: "Snacks", fruit: "Fruit (canned)", veg: "Vegetables (canned or frozen)", pickle: "Pickles", icecream: "Ice", cheese: "Cheese",
+    cookie: "Biscuits", herb: "Herbs", spice: "Spices and seasoning", sauce: "Sauces and condiments", fat: "Butter and fat", oil: "Oil",
+    sugar: "Sugar and syrup", tofu: "Tofu, tempeh and meat-free", fish: "Fish and seafood", meat: "Meat", milk: "Milk and plant drinks",
+    yoghurt: "Yoghurt and quark", dessert: "Desserts", cream: "Cream", water: "Water",
+  };
+  const BANNED_WORDS = V.RISK_SUBSTRINGS.filter((w) => /^[a-z]+$/.test(w) && !["knoflook", "sjalot"].includes(w));
+
+  /** Foods Claude may use right now: allowed (or approved), meal foods, not disliked; with stayHome only what is in the kitchen. */
+  function usableFoods(index, opts) {
+    const out = [];
+    for (const f of index.byId.values()) {
+      if (!f.meal || !index.isAllowed(f.id)) continue;
+      if (opts.dislikes && opts.dislikes.has(f.id)) continue;
+      if (opts.stayHome && f.id !== "water" && !(opts.products && opts.products.has(f.id))) continue;
+      out.push(f);
+    }
+    return out;
+  }
+
+  function foodListText(foods) {
+    const groups = new Map();
+    for (const f of foods) {
+      const g = CAT_LABEL[f.cat] || "Other";
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(f);
+    }
+    const lines = [];
+    for (const [g, list] of groups) {
+      lines.push(`# ${g}`);
+      for (const f of list) lines.push(`${f.id}: ${f.short} | ${f.unit}${f.cap ? ` | max ${f.cap.qty} ${f.cap.unit} per serving` : ""}`);
+    }
+    return lines.join("\n");
+  }
+
+  function filtersText(filters) {
+    const f = filters || {};
+    const out = [];
+    if (f.totalMax != null) out.push(`- Total time at most ${f.totalMax} minutes (phases that overlap count once).`);
+    if (f.activeMax != null) out.push(`- Active (hands-on) time at most ${f.activeMax} minutes.`);
+    if (f.ovenMax != null) out.push(f.ovenMax === 0 ? "- No oven or airfryer time at all." : `- Oven or airfryer time at most ${f.ovenMax} minutes.`);
+    if (f.waitMax != null) out.push(f.waitMax === 0 ? "- No waiting time (no marinating, chilling, soaking or rising)." : `- Waiting time (marinating, chilling, soaking, rising) at most ${f.waitMax} minutes.`);
+    if (f.season && f.season !== "any") out.push(`- The dish must suit ${f.season} and list "${f.season}" in seasons.`);
+    if (f.stayHome) out.push("- Use only the foods in the list below: they are what is in the kitchen right now.");
+    return out.length ? "THE MEALS MUST ALSO FIT THESE FILTERS:\n" + out.join("\n") : "";
+  }
+
+  function toolListText(toolIds) {
+    const tools = C.TOOLS.filter((t) => toolIds.has(t.id));
+    if (!tools.length) return "(none: the meal must need no tools at all)";
+    return tools.map((t) => `${t.id}: ${t.name}`).join("\n");
+  }
+
+  /**
+   * The meal-generation prompt. opts: {index, mealType, n, tools:Set, dislikes:Set, products:Set, filters, avoid:[titles]}
+   */
+  function buildMealPrompt(opts) {
+    const foods = usableFoods(opts.index, { dislikes: opts.dislikes, stayHome: opts.filters && opts.filters.stayHome, products: opts.products });
+    const n = opts.n || 4;
+    const avoid = (opts.avoid || []).slice(0, 60);
+    const example = {
+      title: "Crispy salmon fillet with baby potatoes",
+      description: "Pan-fried salmon fillet with buttery baby potatoes and spinach.",
+      mealType: opts.mealType,
+      ingredients: [{ id: "salmon_fillet", qty: 150, unit: "g" }, { id: "baby_potatoes", qty: 200, unit: "g" }],
+      tools: ["hob", "frying_pan"],
+      seasons: ["spring", "summer", "autumn", "winter"],
+      phases: [{ a: 5, p: 0, k: "none", d: [] }, { a: 2, p: 15, k: "cook", d: [0] }, { a: 8, p: 0, k: "none", d: [0] }],
+    };
+    return [
+      `You invent meal ideas for one person on a strict low-FODMAP diet in the Netherlands.`,
+      `Create ${n} different ${opts.mealType} ideas. Reply with only a JSON array of ${n} objects, no other text.`,
+      ``,
+      `HARD RULES. A program checks every rule and throws away any meal that breaks one:`,
+      `1. Ingredients: use ONLY ids from the FOOD LIST below, spelled exactly. Nothing else exists in this kitchen: no fresh vegetables or fruit, eggs, plain rice, regular milk, bread or pasta unless the list has it.`,
+      `2. "qty" is for ONE serving, in the unit shown for that food (g, ml, pcs, slice, tsp, tbsp or pinch). Never go over a "max". Sugars and syrups together: at most 2 tbsp per serving.`,
+      `3. Title (max 70 characters) and description (one sentence, max 160 characters): name foods only with the exact short names from the list, and only foods that are ingredients of that meal. Never name any other food, not even as a serving suggestion or a comparison. Do not use vague food groups such as "vegetables", "fruit", "berries" or "greens". Write the full short name: "lemon juice", "canned tomatoes", "baby potatoes", "gluten-free pasta", never just "lemon", "tomato", "potato", "pasta", "rice", "cream" or "milk" (those bare words are rejected). Dish words such as bowl, salad, stew, soup, bake, curry, skillet or traybake are fine.`,
+      `4. Never write these words or words containing them: ${BANNED_WORDS.join(", ")}. Not even "free from ...". The only exceptions are the exact names "garlic-infused oil" and "pickled silverskin onions" when that id is an ingredient.`,
+      `5. "tools": every tool the meal needs, using only ids from the TOOL LIST. A knife, cutting board, plates, cutlery, spoons and a fork are always there and are not tools.`,
+      `6. "phases": the work in blocks, each {"a": active minutes, "p": hands-off minutes, "k": kind, "d": [indexes of earlier phases that must be finished first]}. Kinds: "none" (only active work), "cook" (simmering, boiling, frying unattended), "oven" (oven or airfryer), "wait" (marinating, chilling, soaking, rising). Blocks that can run at the same time must not depend on each other. Whole minutes.`,
+      `7. "seasons": the Dutch seasons the dish suits (spring, summer, autumn, winter). Several or all four is fine.`,
+      filtersText(opts.filters),
+      ``,
+      `Make the ideas varied, tasty and realistic for a home cook. Prefer dishes that are different from each other.`,
+      avoid.length ? `Do not repeat these dishes:\n${avoid.map((t) => "- " + t).join("\n")}` : ``,
+      ``,
+      `JSON shape (one object per meal):`,
+      JSON.stringify([example]),
+      ``,
+      `TOOL LIST (id: name):`,
+      toolListText(opts.tools || new Set()),
+      ``,
+      `FOOD LIST (id: short name | unit | limit):`,
+      foodListText(foods),
+    ].filter((l) => l !== null).join("\n");
+  }
+
+  const num = (x) => (typeof x === "number" ? x : typeof x === "string" && x.trim() !== "" ? Number(x) : NaN);
+
+  /** Copy only the fields the app uses, with light type coercion. Everything is validated afterwards. */
+  function cleanMeal(m) {
+    if (!m || typeof m !== "object" || Array.isArray(m)) return null;
+    const o = {};
+    o.title = typeof m.title === "string" ? m.title.trim() : m.title;
+    o.description = typeof m.description === "string" ? m.description.trim() : null;
+    if (o.description === "") o.description = null;
+    o.mealType = m.mealType;
+    o.ingredients = Array.isArray(m.ingredients) ? m.ingredients.map((i) => (i && typeof i === "object" ? { id: String(i.id ?? ""), qty: num(i.qty), unit: String(i.unit ?? "") } : i)) : m.ingredients;
+    o.tools = Array.isArray(m.tools) ? m.tools.map((t) => String(t)) : [];
+    if (Array.isArray(m.seasons)) o.seasons = m.seasons.map((s) => String(s).toLowerCase());
+    const timing = (list) => list.map((p) => {
+      if (!p || typeof p !== "object") return p;
+      const q = { a: num(p.a), p: num(p.p ?? 0), k: p.k == null ? "none" : String(p.k) };
+      if (Array.isArray(p.d)) q.d = p.d.map(num);
+      if (typeof p.text === "string") q.text = p.text.trim();
+      return q;
+    });
+    if (Array.isArray(m.phases)) o.phases = timing(m.phases);
+    if (Array.isArray(m.steps)) o.steps = timing(m.steps);
+    if (Array.isArray(m.tips)) o.tips = m.tips.filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim()).slice(0, 3);
+    return JSON.parse(JSON.stringify(o));
+  }
+
+  /** A key that identifies "the same meal" for trash memory and duplicates. */
+  function titleKey(title) {
+    return V.tokens(title).join(" ").replace(/[^a-z0-9 ]/g, "").slice(0, 80);
+  }
+  function ingredientKey(meal) {
+    return (meal.ingredients || []).map((i) => i.id).sort().join("+");
+  }
+
+  /**
+   * Turn Claude's raw answer into meals. Returns {meals, safety, context, duplicates} where safety counts meals
+   * thrown away by the FODMAP check and context maps reason keys (tool:x, filter:y, dislike:z) to counts.
+   */
+  function acceptMeals(raw, opts) {
+    const list = Array.isArray(raw) ? raw : raw && Array.isArray(raw.meals) ? raw.meals : [];
+    const res = { meals: [], safety: 0, safetyErrors: [], context: {}, duplicates: 0, wrongType: 0 };
+    const seen = new Set(opts.seenKeys || []);
+    for (const item of list.slice(0, 12)) {
+      const m = cleanMeal(item);
+      if (!m) { res.safety++; continue; }
+      delete m.steps; delete m.tips; // cards carry no steps: they are written later, only for hearted meals
+      const r = V.validateMeal(m, opts.index);
+      if (!r.ok) { res.safety++; res.safetyErrors.push(r.errors); continue; }
+      if (opts.mealType && m.mealType !== opts.mealType) { res.wrongType++; continue; }
+      const tk = "t:" + titleKey(m.title), ik = "i:" + ingredientKey(m);
+      if (seen.has(tk) || seen.has(ik)) { res.duplicates++; continue; }
+      const reasons = V.contextCheck(r.meal, opts.ctx || {});
+      if (reasons.length) { for (const x of reasons) res.context[x.key] = (res.context[x.key] || 0) + 1; continue; }
+      seen.add(tk); seen.add(ik);
+      res.meals.push({ meal: m, view: r.meal, keys: [tk, ik] });
+    }
+    return res;
+  }
+
+  function fmtIngredient(f, ing) {
+    return `- ${ing.id}: ${f ? f.short : ing.id}, ${ing.qty} ${ing.unit}`;
+  }
+
+  /** Prompt for the full steps of a hearted meal. */
+  function buildStepsPrompt(meal, index) {
+    const tools = C.TOOLS.filter((t) => (meal.tools || []).includes(t.id));
+    return [
+      `Write the cooking steps for this low-FODMAP recipe. Reply with only one JSON object, no other text.`,
+      ``,
+      `RECIPE: ${meal.title}`,
+      meal.description ? `ABOUT: ${meal.description}` : ``,
+      `INGREDIENTS (for 1 serving; id: name, amount):`,
+      ...(meal.ingredients || []).map((i) => fmtIngredient(index.byId.get(i.id), i)),
+      `TOOLS: ${tools.length ? tools.map((t) => `${t.id} (${t.name})`).join(", ") : "none (only a knife, board, plates and cutlery)"}`,
+      `PLANNED WORK BLOCKS: ${JSON.stringify(meal.phases || [])}`,
+      ``,
+      `HARD RULES. A program checks every rule and throws the steps away if one is broken:`,
+      `1. Refer to every ingredient ONLY as [[id]], for example "Fry the [[salmon_fillet]] skin side down." Never write a food name in words, not even for ingredients of this recipe. Use every ingredient at least once ([[salt]], [[black_pepper]] and [[water]] may be left out).`,
+      `2. Never write these words or words containing them: ${BANNED_WORDS.join(", ")}. Never mention any food that is not in the list, not even as a serving suggestion. Do not use vague food groups such as "vegetables", "fruit" or "greens", and avoid the words "seasoning", "stock", "broth", "juice", "glaze" and "syrup" (they are rejected; the [[id]] is enough).`,
+      `3. Use only the tools listed. Do not write ingredient amounts (the app shows them); times and oven temperatures in °C are fine.`,
+      `4. Each step: {"text": "...", "a": active minutes, "p": hands-off minutes, "k": "none"|"cook"|"oven"|"wait", "d": [indexes of earlier steps that must be finished first]}. Steps that can happen at the same time must not depend on each other (for example make a sauce while something cooks). Anything that must rest, chill or marinate for hours is its own step with "k": "wait". Whole minutes.`,
+      `5. 3 to 10 steps, each one or two clear, friendly sentences (max 300 characters).`,
+      `6. "tips": 0 to 2 short tips, same rules.`,
+      ``,
+      `Shape: {"steps":[{"text":"Heat the [[garlic_oil]] in the frying pan.","a":2,"p":0,"k":"none","d":[]}],"tips":["..."]}`,
+    ].join("\n");
+  }
+
+  /** Check Claude's steps: same safety rules as the meal, and every ingredient must be used. */
+  function acceptSteps(raw, meal, index) {
+    const obj = Array.isArray(raw) ? { steps: raw } : raw && typeof raw === "object" ? raw : {};
+    const m = cleanMeal({ ...meal, steps: obj.steps, tips: obj.tips });
+    if (!m || !Array.isArray(m.steps)) return { ok: false, errors: ["no steps"] };
+    m.steps = m.steps.map((s) => ({ text: s && s.text, a: s && s.a, p: s && s.p, k: s && s.k, ...(s && Array.isArray(s.d) ? { d: s.d } : {}) }));
+    const r = V.validateMeal(m, index, { requireAllUsed: true });
+    if (!r.ok) return { ok: false, errors: r.errors };
+    return { ok: true, steps: m.steps, tips: m.tips || [] };
+  }
+
+  function buildDrawPrompt(meal, index) {
+    const names = (meal.ingredients || []).map((i) => (index.byId.get(i.id) || {}).short).filter(Boolean);
+    return [
+      `Draw a simple, cheerful, flat illustration of this dish, seen from slightly above, served on a plate on a table: "${meal.title}".`,
+      `It contains: ${names.join(", ")}.`,
+      `Reply with only one SVG element: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"> ... </svg>`,
+      `Rules: no text, letters or numbers anywhere; no <text>, <style>, <script>, <image>, <foreignObject>, <a> or animation elements; no links or external references; only basic shapes and paths with colours set as attributes (fill, stroke, opacity); a warm background that fills the whole picture; at most 60 elements; under 9000 characters.`,
+    ].join("\n");
+  }
+
+  /** Deterministic check of a drawing before it is stored. It is only ever shown through an <img> element. */
+  function checkSvg(text) {
+    const t = String(text || "");
+    const start = t.indexOf("<svg"), end = t.lastIndexOf("</svg>");
+    if (start < 0 || end < start) return { ok: false, why: "no svg element" };
+    const svg = t.slice(start, end + 6);
+    if (svg.length > 40000) return { ok: false, why: "too large" };
+    if (/<\s*(text|tspan|textpath|style|script|image|foreignobject|a|iframe|animate\w*|set)\b/i.test(svg)) return { ok: false, why: "contains a forbidden element" };
+    if (/\bon[a-z]+\s*=/i.test(svg)) return { ok: false, why: "contains an event handler" };
+    const hrefs = svg.match(/href\s*=\s*["'][^"']*["']/gi) || [];
+    if (hrefs.some((h) => !/href\s*=\s*["']#/i.test(h))) return { ok: false, why: "contains an external reference" };
+    if (/url\(\s*["']?(?!#)/i.test(svg)) return { ok: false, why: "contains an external url()" };
+    if (!/viewBox/i.test(svg)) return { ok: false, why: "no viewBox" };
+    const withNs = /xmlns=/.test(svg) ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    return { ok: true, svg: withNs };
+  }
+
+  const api = { usableFoods, buildMealPrompt, acceptMeals, cleanMeal, titleKey, ingredientKey, buildStepsPrompt, acceptSteps, buildDrawPrompt, checkSvg, BANNED_WORDS };
+  if (isNode) module.exports = api;
+  else root.FodmapAI = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/*
+ * FODMAP Meals: the app. Plain DOM, no framework.
+ * Safety: every meal shown has passed FodmapValidator (when generated, when its steps are written, and every time it is opened).
+ * Data: everything that must last is in `db` under data/users/<id>/ (private) and pictures in `assets`. localStorage is not used.
+ * AI: only `sample`, started by a clear user action; errors are shown, never retried in a loop.
+ */
+(function () {
+  "use strict";
+  const V = window.FodmapValidator, C = window.FodmapCatalog, ART = window.FodmapArt, AI = window.FodmapAI;
+  const TYPES = C.MEAL_TYPES;
+  const TYPE_LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
+  const SEASON_LABEL = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
+  const STORE_LABEL = { pantry: "Cupboard", fridge: "Fridge", freezer: "Freezer" };
+  const POPUP_TEXT = "Foods that are FODMAP-safe only in small amounts are treated as not allowed. They won't appear in any meal.";
+  const BATCH = 5; // meals per call to Claude ("a few at a time"; some may be thrown away by the check)
+  const AHEAD = 2; // fetch more when fewer than this many cards are waiting
+
+  const defaultFilters = () => ({ totalMax: null, activeMax: null, ovenMax: null, waitMax: null, season: "any", stayHome: false });
+  const S = {
+    foods: null, index: null, foodsError: null,
+    cap: { ready: false, inClaude: !!(window.claude && typeof window.claude.use === "function"), user: null, db: null, sample: null, assets: null, uid: null },
+    persist: false, syncNote: null,
+    profile: { v: 1, approvals: {}, dislikes: [], trashed: [], filters: defaultFilters(), mealType: null },
+    kitchen: { v: 1, tools: [], products: [], photos: {} },
+    shopping: { v: 1, items: [] },
+    meals: new Map(),
+    loaded: { profile: false, kitchen: false, shopping: false, meals: false },
+    queue: { breakfast: [], lunch: [], dinner: [], snack: [] },
+    last: {},
+    lastSwipe: null,
+    ai: { ok: false, busy: false, ctl: null, paused: null, off: null, msg: null, autoAllowed: false },
+    jobs: { list: [], running: null, ctl: null, state: new Map() },
+    tab: "discover", listType: { heart: "all", fav: "all" },
+    servings: new Map(), timers: [], dragging: false,
+  };
+
+  // ---------------------------------------------------------------- helpers
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "art") el.innerHTML = v; // only constant art from FodmapArt, never data
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+    return el;
+  }
+  /** Append children, skipping null/false (Element.append would print "null"). */
+  function put(el, ...kids) { for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c); return el; }
+  const art = (str) => { const t = document.createElement("template"); t.innerHTML = str.trim(); return t.content.firstChild; };
+  const ui = (name) => art(ART.ui(name));
+  const $ = (s, el) => (el || document).querySelector(s);
+  const food = (id) => S.index && S.index.byId.get(id);
+  const shortName = (id) => (food(id) || {}).short || id;
+  const toolById = new Map(C.TOOLS.map((t) => [t.id, t]));
+  const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const newId = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  function fmtMin(m) {
+    m = Math.round(m || 0);
+    if (m < 60) return `${m} min`;
+    if (m < 1440) return `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) : ""}`;
+    const d = Math.floor(m / 1440), r = Math.round((m % 1440) / 60);
+    return `${d} day${d > 1 ? "s" : ""}${r ? " " + r + " h" : ""}`;
+  }
+  function fraction(x) {
+    const w = Math.floor(x + 1e-9), r = x - w;
+    const opts = [[0, ""], [0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"], [0.75, "¾"], [1, ""]];
+    let best = opts[0];
+    for (const o of opts) if (Math.abs(r - o[0]) < Math.abs(r - best[0])) best = o;
+    const whole = w + (best[0] === 1 ? 1 : 0);
+    if (!whole && !best[1]) return x > 0 ? "¼" : "0";
+    return (whole ? String(whole) : "") + best[1];
+  }
+  function fmtQty(q, unit) {
+    if (unit === "g" || unit === "ml") {
+      if (q >= 1000) return `${Math.round(q / 100) / 10} ${unit === "g" ? "kg" : "l"}`;
+      const r = q < 10 ? Math.round(q * 2) / 2 : q < 100 ? Math.round(q) : Math.round(q / 5) * 5;
+      return `${r} ${unit}`;
+    }
+    if (unit === "pinch") { const n = Math.max(1, Math.round(q)); return `${n} ${n > 1 ? "pinches" : "pinch"}`; }
+    const f = fraction(q);
+    if (unit === "pcs") return f;
+    if (unit === "slice") return `${f} ${q > 1 ? "slices" : "slice"}`;
+    return `${f} ${unit}`;
+  }
+
+  function toast(msg) {
+    const old = $(".toast"); if (old) old.remove();
+    const t = h("div", { class: "toast", role: "status" }, msg);
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  // ---------------------------------------------------------------- sheets and dialogs
+  const sheets = [];
+  function openSheet(opts) {
+    const scrim = h("div", { class: "scrim" });
+    const titleEl = h("h2", { id: "sh" + Date.now() });
+    const sheet = h("div", { class: "sheet" + (opts.full ? " full" : ""), role: "dialog", "aria-modal": "true", "aria-labelledby": titleEl.id });
+    const head = h("div", { class: "sh" }, titleEl, ...(opts.headExtra || []),
+      h("button", { class: "iconbtn plain", "aria-label": opts.closeLabel || "Close", onclick: () => api.close() }, ui(opts.full ? "back" : "close")));
+    if (opts.full) head.prepend(head.lastChild); // back arrow on the left for full-screen pages
+    const top = h("div", { class: "sbtop" });
+    const body = h("div", { class: "sb" });
+    const foot = h("div", { class: "sf" });
+    sheet.append(head, top, body, foot);
+    scrim.append(sheet);
+    scrim.addEventListener("click", (e) => { if (e.target === scrim && !opts.full) api.close(); });
+    const api = {
+      el: sheet, body, foot, top, titleEl,
+      setTitle(t) { titleEl.textContent = t; },
+      refresh() {
+        const y = body.scrollTop;
+        body.replaceChildren(); foot.replaceChildren();
+        opts.build(api);
+        foot.hidden = !foot.childNodes.length;
+        body.scrollTop = y;
+      },
+      close() {
+        const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1);
+        scrim.remove(); if (opts.onClose) opts.onClose();
+        if (sheets.length) sheets[sheets.length - 1].el.focus?.();
+      },
+      live: !!opts.live,
+    };
+    titleEl.textContent = opts.title || "";
+    if (opts.buildTop) opts.buildTop(api); else top.remove();
+    api.refresh();
+    document.body.append(scrim);
+    sheets.push(api);
+    sheet.tabIndex = -1; sheet.focus({ preventScroll: true });
+    return api;
+  }
+  function refreshSheets() { for (const s of sheets) if (s.live) s.refresh(); }
+
+  function ask(o) {
+    return new Promise((resolve) => {
+      const scrim = h("div", { class: "scrim center" });
+      const done = (v) => { scrim.remove(); resolve(v); };
+      const d = h("div", { class: "dialog", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "dlgt" },
+        h("h2", { id: "dlgt" }, o.title),
+        ...(Array.isArray(o.body) ? o.body : [o.body]).map((b) => (typeof b === "string" ? h("p", null, b) : b)),
+        h("div", { class: "row" },
+          o.cancel === false ? null : h("button", { class: "btn grow", onclick: () => done(false) }, o.cancel || "Cancel"),
+          h("button", { class: "btn grow " + (o.danger ? "danger" : "primary"), onclick: () => done(true) }, o.ok || "OK")));
+      scrim.append(d);
+      document.body.append(scrim);
+      d.querySelector(".btn.primary, .btn.danger").focus();
+    });
+  }
+
+  // ---------------------------------------------------------------- data: db sync
+  const writers = new Map();
+  function docRef(kind, id) {
+    const base = "data/users/" + S.cap.uid;
+    if (kind === "meal") return S.cap.db.doc(base + "/profile").collection("meals").doc(id);
+    return S.cap.db.doc(base + "/" + kind);
+  }
+  function localData(kind, id) {
+    if (kind === "meal") { const m = S.meals.get(id); return m ? clone(m) : null; }
+    return clone(S[kind]);
+  }
+  function writerFor(kind, id) {
+    const key = kind + ":" + (id || "");
+    let w = writers.get(key);
+    if (!w) { w = { key, kind, id, busy: false, timer: null, again: false, last: null }; writers.set(key, w); }
+    return w;
+  }
+  const pendingWrite = (kind, id) => { const w = writers.get(kind + ":" + (id || "")); return !!(w && (w.busy || w.timer)); };
+  /** Save one document soon: coalesced, one write at a time per document, only when it changed. */
+  function persist(kind, id) {
+    if (!S.persist) return;
+    if (kind !== "meal" && !S.loaded[kind]) return; // never overwrite data we have not seen yet
+    const w = writerFor(kind, id);
+    clearTimeout(w.timer);
+    w.timer = setTimeout(() => { w.timer = null; flush(w); }, 250);
+  }
+  /** Write everything that is waiting right now (the app is being hidden or closed). */
+  function flushAll() {
+    for (const w of writers.values()) if (w.timer) { clearTimeout(w.timer); w.timer = null; flush(w); }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
+  window.addEventListener("pagehide", flushAll);
+  async function flush(w) {
+    if (w.busy) { w.again = true; return; }
+    w.busy = true;
+    try {
+      do {
+        w.again = false;
+        const data = localData(w.kind, w.id);
+        const json = JSON.stringify(data);
+        if (json === w.last) continue;
+        const ref = docRef(w.kind, w.id);
+        await withRetry(() => (data === null ? ref.delete() : ref.set(data)));
+        w.last = json;
+      } while (w.again);
+    } catch (e) {
+      reportDbError(e);
+    } finally { w.busy = false; }
+  }
+  async function withRetry(fn) {
+    try { return await fn(); } catch (e) {
+      if (e && e.code === "unavailable") { await sleep(400 + Math.random() * 800); return fn(); }
+      throw e;
+    }
+  }
+  function reportDbError(e) {
+    const c = e && e.code;
+    if (c === "quota_exceeded") toast("Storage is full: remove some saved meals or photos.");
+    else if (c === "revoked") { S.persist = false; S.syncNote = "The connection to your saved data was lost. Changes are not being saved."; render(); }
+    else if (c === "invalid_argument") toast("This change could not be saved.");
+    else toast("Saving failed. Your change may not be stored.");
+  }
+
+  function subscribeAll() {
+    const timer = setTimeout(() => {
+      if (!S.loaded.profile || !S.loaded.meals || !S.loaded.kitchen || !S.loaded.shopping) {
+        S.syncNote = "Your saved data can't be reached yet. What you change now may not be saved.";
+        render();
+      }
+    }, 10000);
+    const done = () => { if (S.loaded.profile && S.loaded.meals && S.loaded.kitchen && S.loaded.shopping) { clearTimeout(timer); if (S.syncNote && S.syncNote.startsWith("Your saved data can't")) S.syncNote = null; } };
+    const fail = (what) => (e) => { S.loaded[what] = true; S.syncNote = "Some saved data could not be loaded" + (e && e.code === "revoked" ? " (access was lost)." : "."); done(); render(); };
+    for (const kind of ["profile", "kitchen", "shopping"]) {
+      docRef(kind).onSnapshot((snap) => {
+        if (snap.metadata.fromCache && !snap.exists && !S.loaded[kind]) return; // wait for the store's answer
+        if (!pendingWrite(kind)) {
+          if (snap.exists) S[kind] = normalize(kind, snap.data());
+          writerFor(kind).last = snap.exists ? JSON.stringify(S[kind]) : null;
+        }
+        if (!snap.metadata.fromCache || snap.exists) S.loaded[kind] = true;
+        done(); afterDataChange(kind);
+      }, fail(kind));
+    }
+    S.cap.db.doc("data/users/" + S.cap.uid + "/profile").collection("meals").onSnapshot((qs) => {
+      if (qs.metadata.fromCache && qs.empty && !S.loaded.meals) return;
+      for (const ch of qs.docChanges()) {
+        const id = ch.doc.id;
+        if (pendingWrite("meal", id)) continue;
+        if (ch.type === "removed") S.meals.delete(id);
+        else { const d = clone(ch.doc.data() || {}); d.id = id; S.meals.set(id, d); writerFor("meal", id).last = JSON.stringify(d); }
+      }
+      if (!qs.metadata.fromCache || !qs.empty) S.loaded.meals = true;
+      done(); afterDataChange("meals");
+    }, fail("meals"));
+  }
+  function normalize(kind, d) {
+    d = clone(d || {});
+    if (kind === "profile") {
+      d.approvals = d.approvals && typeof d.approvals === "object" ? d.approvals : {};
+      d.dislikes = Array.isArray(d.dislikes) ? d.dislikes : [];
+      d.trashed = Array.isArray(d.trashed) ? d.trashed : [];
+      d.filters = { ...defaultFilters(), ...(d.filters || {}) };
+      if (!TYPES.includes(d.mealType)) d.mealType = null;
+    } else if (kind === "kitchen") {
+      d.tools = Array.isArray(d.tools) ? d.tools : [];
+      d.products = Array.isArray(d.products) ? d.products : [];
+      d.photos = d.photos && typeof d.photos === "object" ? d.photos : {};
+    } else if (kind === "shopping") {
+      d.items = Array.isArray(d.items) ? d.items.filter((i) => i && typeof i.id === "string") : [];
+    }
+    d.v = 1;
+    return d;
+  }
+  let lastApprovals = "{}";
+  function afterDataChange(kind) {
+    if (kind === "profile") {
+      const a = JSON.stringify(S.profile.approvals || {});
+      if (a !== lastApprovals && S.foods) { lastApprovals = a; S.index = V.buildIndex(S.foods, S.profile.approvals, C); }
+    }
+    recheckQueues();
+    render();
+    refreshSheets();
+  }
+
+  // ---------------------------------------------------------------- context, keys, queues
+  function ctx() {
+    return {
+      tools: new Set(S.kitchen.tools),
+      dislikes: new Set(S.profile.dislikes),
+      filters: S.profile.filters,
+      products: new Set([...S.kitchen.products, "water"]),
+    };
+  }
+  function seenKeys() {
+    const keys = new Set(S.profile.trashed);
+    for (const m of S.meals.values()) if (m.meal) { keys.add("t:" + AI.titleKey(m.meal.title)); keys.add("i:" + AI.ingredientKey(m.meal)); }
+    for (const t of TYPES) for (const q of S.queue[t]) q.keys.forEach((k) => keys.add(k));
+    return keys;
+  }
+  function avoidTitles(type) {
+    const out = [];
+    for (const q of S.queue[type]) out.push(q.meal.title);
+    const saved = [...S.meals.values()].filter((m) => m.mealType === type && m.meal).sort((a, b) => b.savedAt - a.savedAt);
+    for (const m of saved.slice(0, 30)) out.push(m.meal.title);
+    for (const k of S.profile.trashed.slice(-40)) if (k.startsWith("t:")) out.push(k.slice(2));
+    return out;
+  }
+  function recheckQueues() {
+    if (!S.index) return;
+    const c = ctx();
+    for (const t of TYPES) {
+      S.queue[t] = S.queue[t].filter((item) => {
+        const r = V.validateMeal(item.meal, S.index);
+        if (!r.ok) return false;
+        item.view = r.meal;
+        return V.contextCheck(r.meal, c).length === 0;
+      });
+    }
+  }
+  /** Validate a saved meal now (list changes and approvals apply to old meals). */
+  function checkSaved(doc) {
+    const base = { ...doc.meal }; delete base.steps; delete base.tips;
+    const r = V.validateMeal(base, S.index);
+    if (!r.ok) return { ok: false, errors: r.errors };
+    let steps = null, view = r.meal, stepsBad = false;
+    if (Array.isArray(doc.meal.steps) && doc.meal.steps.length) {
+      const r2 = V.validateMeal(doc.meal, S.index, { requireAllUsed: true });
+      if (r2.ok) { steps = doc.meal.steps; view = r2.meal; } else stepsBad = true;
+    }
+    return { ok: true, view, steps, tips: steps ? doc.meal.tips || [] : [], stepsBad };
+  }
+
+  // ---------------------------------------------------------------- AI
+  const OFF_CODES = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"];
+  function aiErrorText(e) {
+    const c = e && e.code;
+    if (c === "cancelled") return null;
+    if (OFF_CODES.includes(c)) { S.ai.off = c; return "Claude isn't available here, so no new meals, steps or drawings can be made. Your saved meals and recipes still work."; }
+    if (c === "rate_limited") {
+      if (e.reason === "usage_limit") { S.ai.paused = "usage"; return "You've reached your Claude usage limit. New meals, steps and drawings wait until it resets. Everything you saved still works."; }
+      S.ai.paused = "rate"; return "Claude has had too many requests just now. Wait a minute, then tap Try again.";
+    }
+    if (c === "session_expired") { S.ai.paused = "session"; return "Please sign in to Claude again, then tap Try again."; }
+    if (c === "refused") return "Claude declined this request. Tap Try again or change your filters.";
+    if (c === "invalid_json" || c === "empty_completion") return "Claude's answer could not be read. Tap Try again.";
+    if (c === "prompt_too_large") return "The request was too large. Try again with fewer filters.";
+    return "Claude could not be reached. Tap Try again.";
+  }
+  const aiReady = () => !!(S.cap.sample && !S.ai.off && S.index);
+  const sampleOpts = (signal) => ({ signal, cache: false, modelTier: "default", fast: false });
+
+  async function generate(type) {
+    if (S.ai.busy || !aiReady()) return;
+    S.ai.busy = true; S.ai.msg = null; S.ai.paused = null;
+    const ctl = new AbortController(); S.ai.ctl = ctl;
+    render();
+    const c = ctx();
+    const prompt = AI.buildMealPrompt({ index: S.index, mealType: type, n: BATCH, tools: c.tools, dislikes: c.dislikes, products: c.products, filters: S.profile.filters, avoid: avoidTitles(type) });
+    try {
+      const raw = await S.cap.sample.json(prompt, sampleOpts(ctl.signal));
+      S.ai.ok = true;
+      const res = AI.acceptMeals(raw, { index: S.index, ctx: ctx(), mealType: type, seenKeys: seenKeys() });
+      S.queue[type].push(...res.meals);
+      S.last[type] = { added: res.meals.length, safety: res.safety, context: res.context, duplicates: res.duplicates + res.wrongType };
+      if (res.safetyErrors.length) console.info("Meals discarded by the FODMAP check:", res.safetyErrors);
+    } catch (e) {
+      S.ai.msg = aiErrorText(e);
+      S.last[type] = null;
+    } finally {
+      S.ai.busy = false; S.ai.ctl = null; render();
+    }
+  }
+  function userActed() { S.ai.autoAllowed = true; maybeTopUp(); }
+  /** At most one automatic batch per user action, only after Claude has answered once in this visit. */
+  function maybeTopUp() {
+    const type = S.profile.mealType;
+    if (!type || S.tab !== "discover" || !S.ai.autoAllowed || !S.ai.ok || S.ai.busy || S.ai.paused || !aiReady()) return;
+    if (S.queue[type].length >= AHEAD) return;
+    S.ai.autoAllowed = false;
+    generate(type);
+  }
+
+  // Steps and drawings for hearted meals: one job at a time, each tried once.
+  function queueDetails(id, front) {
+    const j = S.jobs;
+    j.list = j.list.filter((x) => x !== id);
+    if (front) j.list.unshift(id); else j.list.push(id);
+    runJobs();
+  }
+  async function runJobs() {
+    const j = S.jobs;
+    if (j.running) return;
+    while (j.list.length && aiReady() && !S.ai.paused) {
+      const id = j.list.shift();
+      const doc = S.meals.get(id);
+      if (!doc) continue;
+      j.running = id;
+      const chk = checkSaved(doc);
+      if (chk.ok && !chk.steps && !(j.state.get(id + ":steps") || {}).error) await writeSteps(id);
+      const d2 = S.meals.get(id);
+      if (d2 && !S.ai.paused && !S.ai.off && !d2.drawing && !d2.drawingSvg && !(j.state.get(id + ":draw") || {}).error) await drawMeal(id);
+      j.running = null;
+    }
+    j.running = null;
+    render(); refreshSheets();
+  }
+  function setJob(id, what, st) { S.jobs.state.set(id + ":" + what, st); render(); refreshSheets(); }
+  async function writeSteps(id) {
+    const doc = S.meals.get(id);
+    if (!doc || !aiReady()) return;
+    const ctl = new AbortController(); S.jobs.ctl = ctl;
+    setJob(id, "steps", { busy: true });
+    try {
+      const base = { ...doc.meal }; delete base.steps; delete base.tips;
+      const raw = await S.cap.sample.json(AI.buildStepsPrompt(base, S.index), sampleOpts(ctl.signal));
+      S.ai.ok = true;
+      const res = AI.acceptSteps(raw, base, S.index);
+      const cur = S.meals.get(id);
+      if (!cur) return;
+      if (res.ok) {
+        cur.meal = { ...base, steps: res.steps, tips: res.tips };
+        persist("meal", id);
+        setJob(id, "steps", null);
+      } else {
+        console.info("Steps discarded by the FODMAP check:", res.errors);
+        setJob(id, "steps", { error: "The steps Claude wrote did not pass the FODMAP check, so they were thrown away." });
+      }
+    } catch (e) {
+      const t = aiErrorText(e);
+      setJob(id, "steps", t ? { error: t } : null);
+    } finally { S.jobs.ctl = null; }
+  }
+  async function drawMeal(id) {
+    const doc = S.meals.get(id);
+    if (!doc || !aiReady()) return;
+    const ctl = new AbortController(); S.jobs.ctl = ctl;
+    setJob(id, "draw", { busy: true });
+    try {
+      const { text } = await S.cap.sample(AI.buildDrawPrompt(doc.meal, S.index), sampleOpts(ctl.signal));
+      S.ai.ok = true;
+      const chk = AI.checkSvg(text);
+      if (!chk.ok) { setJob(id, "draw", { error: "Claude's drawing could not be used (" + chk.why + ")." }); return; }
+      const cur = S.meals.get(id);
+      if (!cur) return;
+      if (S.cap.assets) {
+        const up = await uploadAsset(new Blob([chk.svg], { type: "image/svg+xml" }), "image/svg+xml");
+        if (!up) { setJob(id, "draw", { error: "The drawing could not be stored." }); return; }
+        const now = S.meals.get(id);
+        if (!now) { S.cap.assets.delete(up.id).catch(() => {}); return; }
+        now.drawing = up.id;
+      } else {
+        cur.drawingSvg = chk.svg; // no asset storage in this view: keep the (checked) SVG text, still shown only through <img>
+      }
+      persist("meal", id);
+      setJob(id, "draw", null);
+    } catch (e) {
+      const t = aiErrorText(e);
+      setJob(id, "draw", t ? { error: t } : null);
+    } finally { S.jobs.ctl = null; }
+  }
+
+  // ---------------------------------------------------------------- assets
+  async function uploadAsset(blob, type) {
+    if (!S.cap.assets) return null;
+    const go = () => S.cap.assets.upload(blob, type ? { type } : undefined);
+    try { return await go(); } catch (e) {
+      if (e && e.code === "store_unavailable") { await sleep(800); try { return await go(); } catch (e2) { e = e2; } }
+      const c = e && e.code;
+      toast(c === "too_large" ? "That picture is too large." : c === "unsupported_type" ? "That file type can't be used. Pick a JPEG or PNG photo." :
+        c === "quota_or_state" ? "Picture storage is full. Remove some photos first." : c === "rate_limited" ? "Too many uploads. Try again in a minute." : "The picture could not be saved.");
+      return null;
+    }
+  }
+  const assetUrl = (id) => "/_blob/" + encodeURIComponent(id);
+  const svgUrls = new Map();
+  function imgFor(doc) {
+    if (doc.photo) return assetUrl(doc.photo);
+    if (doc.drawing) return assetUrl(doc.drawing);
+    if (doc.drawingSvg) {
+      if (!svgUrls.has(doc.id + doc.drawingSvg.length)) svgUrls.set(doc.id + doc.drawingSvg.length, URL.createObjectURL(new Blob([doc.drawingSvg], { type: "image/svg+xml" })));
+      return svgUrls.get(doc.id + doc.drawingSvg.length);
+    }
+    return null;
+  }
+  function pickImage() {
+    return new Promise((resolve) => {
+      const inp = h("input", { type: "file", accept: "image/*", style: "position:fixed;left:-999px" });
+      inp.addEventListener("change", () => { resolve(inp.files && inp.files[0] || null); inp.remove(); }, { once: true });
+      document.body.append(inp);
+      inp.click();
+    });
+  }
+  async function shrinkPhoto(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const cv = h("canvas"); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      const b = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85));
+      return b || file;
+    } catch { return file; }
+  }
+  async function choosePhoto() {
+    const f = await pickImage();
+    if (!f) return null;
+    toast("Saving your photo…");
+    const blob = await shrinkPhoto(f);
+    return uploadAsset(blob, blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg");
+  }
+  function dropAsset(id) { if (id && S.cap.assets) S.cap.assets.delete(id).catch(() => {}); }
+
+  // ---------------------------------------------------------------- shell
+  const root = document.getElementById("app");
+  const els = {};
+  function shell() {
+    els.title = h("h1");
+    els.filterBtn = h("button", { class: "iconbtn", "aria-label": "Filters", onclick: openFilters }, ui("filter"));
+    els.foodsBtn = h("button", { class: "btn small ghost", onclick: openFoods, "aria-label": "Foods list: what is allowed" }, ui("shield"), "Foods");
+    els.top = h("header", { class: "topbar" }, els.title, els.filterBtn, els.foodsBtn);
+    els.banners = h("div");
+    els.main = h("main", { id: "main" });
+    const tab = (id, label, icon, extra) => h("button", { "data-tab": id, onclick: () => go(id), ...extra }, ui(icon), label ? h("span", null, label) : null);
+    els.tabs = h("nav", { class: "tabbar", "aria-label": "Sections" },
+      tab("discover", "Discover", "discover"),
+      tab("heart", null, "heart", { class: "heart", "aria-label": "Hearted meals" }),
+      tab("fav", "Favourites", "star", { class: "fav" }),
+      tab("kitchen", "Kitchen", "kitchen"),
+      tab("shopping", "Shopping", "cart"));
+    root.replaceChildren(els.top, els.banners, els.main, els.tabs);
+  }
+  function go(tab) {
+    if (S.tab === tab) { window.scrollTo({ top: 0 }); return; }
+    S.tab = tab; window.scrollTo({ top: 0 });
+    render();
+    if (tab === "discover") maybeTopUp();
+  }
+
+  let rq = 0;
+  function render() {
+    if (rq) return;
+    rq = requestAnimationFrame(() => { rq = 0; if (S.dragging) { S.renderAfterDrag = true; return; } renderNow(); });
+  }
+  function renderNow() {
+    for (const b of els.tabs.querySelectorAll("button")) b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false");
+    renderBanners();
+    els.filterBtn.hidden = !["discover", "heart", "fav"].includes(S.tab);
+    const n = activeFilterCount();
+    els.filterBtn.setAttribute("aria-label", n ? `Filters (${n} on)` : "Filters");
+    els.filterBtn.style.borderColor = n ? "var(--terra)" : "";
+    const t = els.title; t.className = ""; t.replaceChildren();
+    if (S.tab === "heart") { t.append(ui("heart")); t.setAttribute("aria-label", "Hearted meals"); }
+    else if (S.tab === "fav") { t.className = "fav"; t.removeAttribute("aria-label"); t.append(ui("star"), h("span", { class: "tt" }, "Favourites")); }
+    else { t.removeAttribute("aria-label"); t.append(h("span", { class: "tt" }, { discover: "Discover", kitchen: "My kitchen", shopping: "Shopping list" }[S.tab])); }
+    const main = els.main;
+    const keep = S.tab === "kitchen" ? [...main.querySelectorAll(".items")].map((x) => x.scrollLeft) : null;
+    main.replaceChildren();
+    if (!S.index) { put(main, loadingView()); return; }
+    if (S.cap.uid && !(S.loaded.profile && S.loaded.meals) && !S.syncNote) { put(main, h("div", { class: "loading" }, art(ART.placeholder({ title: "", ingredients: [] }, new Map())), h("p", { class: "muted" }, "Fetching your saved meals…"))); return; }
+    ({ discover: viewDiscover, heart: () => viewSaved("heart"), fav: () => viewSaved("fav"), kitchen: viewKitchen, shopping: viewShopping })[S.tab](main);
+    if (keep) main.querySelectorAll(".items").forEach((x, i) => { x.scrollLeft = keep[i] || 0; });
+  }
+  function loadingView() {
+    if (S.foodsError) return h("div", { class: "loading" }, h("p", null, "The food list could not be loaded."), h("button", { class: "btn primary", onclick: loadFoods }, "Try again"));
+    return h("div", { class: "loading" }, h("p", { class: "muted" }, "Setting the table…"));
+  }
+  function renderBanners() {
+    const out = [];
+    if (!S.cap.inClaude) out.push(h("div", { class: "note warn banner" }, "Open this page in Claude (signed in) to get meal ideas and to save anything. Right now nothing is saved."));
+    else if (S.cap.ready && !S.persist) out.push(h("div", { class: "note warn banner" }, "Your data can't be saved in this view (are you signed in to Claude?). Meals you heart will be lost when you close the app."));
+    if (S.syncNote) out.push(h("div", { class: "note warn banner" }, S.syncNote));
+    if (S.ai.paused === "usage" && S.tab !== "discover") out.push(h("div", { class: "note warn banner" }, "Claude usage limit reached: new meals, steps and drawings wait until it resets. Your saved meals still work."));
+    const running = S.timers.filter((t) => !t.dismissed);
+    if (running.length && !sheets.some((s) => s.cooking)) {
+      out.push(h("div", { class: "banner" }, ...running.map((t) => timerRow(t))));
+    }
+    els.banners.replaceChildren(...out);
+  }
+
+  // ---------------------------------------------------------------- Discover
+  function activeFilterCount() {
+    const f = S.profile.filters;
+    return ["totalMax", "activeMax", "ovenMax", "waitMax"].filter((k) => f[k] != null).length + (f.season && f.season !== "any" ? 1 : 0) + (f.stayHome ? 1 : 0);
+  }
+  function filterChips() {
+    const f = S.profile.filters, out = [];
+    if (f.totalMax != null) out.push(`Total ≤ ${fmtMin(f.totalMax)}`);
+    if (f.activeMax != null) out.push(`Active ≤ ${fmtMin(f.activeMax)}`);
+    if (f.ovenMax != null) out.push(f.ovenMax === 0 ? "No oven" : `Oven ≤ ${fmtMin(f.ovenMax)}`);
+    if (f.waitMax != null) out.push(f.waitMax === 0 ? "No waiting" : `Waiting ≤ ${fmtMin(f.waitMax)}`);
+    if (f.season && f.season !== "any") out.push(SEASON_LABEL[f.season]);
+    if (f.stayHome) out.push("Don't wanna leave the house");
+    if (!out.length) return null;
+    return h("div", { class: "filterchips" }, ...out.map((t) => h("button", { class: "chip", onclick: openFilters }, t)));
+  }
+  function typeSeg(current, onPick, withAll, counts) {
+    const opts = (withAll ? ["all"] : []).concat(TYPES);
+    return h("div", { class: "seg", role: "group", "aria-label": "Meal type" }, ...opts.map((t) =>
+      h("button", { "aria-pressed": String(current === t), onclick: () => onPick(t) }, t === "all" ? "All" : TYPE_LABEL[t], counts ? ` ${counts[t] || 0}` : "")));
+  }
+  function setMealType(t) {
+    if (S.profile.mealType === t) return;
+    S.profile.mealType = t; S.lastSwipe = null; persist("profile");
+    render(); maybeTopUp();
+  }
+
+  function viewDiscover(main) {
+    const type = S.profile.mealType;
+    if (!type) {
+      put(main, 
+        h("h2", null, "What are you in the mood for?"),
+        h("p", { class: "muted small", style: "margin-top:6px" }, "Claude makes fresh low-FODMAP ideas on the spot. Every idea is checked against your food list before you see it."),
+        h("div", { class: "typepick" }, ...TYPES.map((t) => h("button", { onclick: () => setMealType(t) }, art(ART.placeholder({ title: t, mealType: t, ingredients: [] }, new Map())), TYPE_LABEL[t]))));
+      return;
+    }
+    put(main, typeSeg(type, setMealType), filterChips());
+    if (!S.kitchen.tools.length) {
+      put(main, h("div", { class: "note warn", style: "margin-top:8px" }, "Your kitchen has no tools yet, so only no-cook ideas fit. ",
+        h("button", { class: "btn small", onclick: () => go("kitchen") }, "Add your tools")));
+    }
+    const q = S.queue[type];
+    const deck = h("div", { class: "deck" });
+    if (q.length) {
+      if (q[1]) deck.append(card(q[1], true));
+      const front = card(q[0], false);
+      deck.append(front);
+      attachSwipe(front);
+    } else deck.append(emptyCard(type));
+    put(main, deck);
+    put(main, h("div", { class: "swipebar" },
+      h("button", { class: "big no", "aria-label": "Trash this meal", disabled: !q.length, onclick: () => commitSwipe("trash") }, ui("trash")),
+      h("button", { class: "iconbtn", "aria-label": "Undo last swipe", disabled: !S.lastSwipe, onclick: undoSwipe }, ui("undo")),
+      h("button", { class: "big yes", "aria-label": "Heart this meal", disabled: !q.length, onclick: () => commitSwipe("heart") }, ui("heart"))));
+    put(main, statusLine(type));
+  }
+  function statusLine(type) {
+    const box = h("div", { class: "stack", style: "margin-top:14px" });
+    if (S.ai.busy) {
+      put(box, h("div", { class: "thinking", role: "status" }, potArt(), h("div", { class: "grow" }, h("b", null, "Claude is thinking up meals…"), h("div", { class: "small muted" }, "This can take up to a minute.")),
+        h("button", { class: "btn small", onclick: () => S.ai.ctl && S.ai.ctl.abort() }, "Stop")));
+    } else if (S.ai.msg && S.queue[type].length) {
+      put(box, h("div", { class: "note warn" }, S.ai.msg));
+    }
+    const last = S.last[type];
+    if (last && !S.ai.busy && last.safety) put(box, h("p", { class: "small muted" }, `${last.safety} idea${last.safety > 1 ? "s" : ""} failed the FODMAP check and ${last.safety > 1 ? "were" : "was"} thrown away unseen.`));
+    return box;
+  }
+  function potArt() {
+    return art(`<svg class="pot" viewBox="0 0 48 48" aria-hidden="true"><path class="steam" d="M18 14q-3-4 0-8" stroke="#9aa7b0" stroke-width="2.5" fill="none" stroke-linecap="round"/><path class="steam s2" d="M28 14q-3-4 0-8" stroke="#9aa7b0" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="8" y="18" width="32" height="22" rx="5" fill="#b9472f"/><rect x="5" y="16" width="38" height="5" rx="2.5" fill="#8f3522"/></svg>`);
+  }
+  function timesChips(t, compact) {
+    if (!t) return null;
+    const c = [h("span", { class: "chip" }, ui("clock"), fmtMin(t.total))];
+    if (!compact) c.push(h("span", { class: "chip" }, ui("hand"), `${fmtMin(t.active)} active`));
+    if (t.oven) c.push(h("span", { class: "chip" }, ui("oven"), `${fmtMin(t.oven)} oven`));
+    if (t.wait) c.push(h("span", { class: "chip" }, ui("hourglass"), `${fmtMin(t.wait)} waiting`));
+    if (t.dayAhead) c.push(h("span", { class: "chip ahead" }, ui("moon"), "Start a day ahead"));
+    return h("div", { class: "chips" }, ...c);
+  }
+  function seasonChips(seasons) {
+    const s = seasons || [];
+    return h("span", { class: "chip" }, ui("leaf"), s.length === 4 ? "All seasons" : s.map((x) => SEASON_LABEL[x]).join(", "));
+  }
+  function card(item, back) {
+    const m = item.view;
+    const names = m.ingredients.map((i) => shortName(i.id));
+    return h("article", { class: "swipecard card" + (back ? " back" : ""), "aria-label": m.title },
+      h("div", { class: "pic" }, art(ART.placeholder(m, S.index.byId)),
+        h("div", { class: "stamp yes", "aria-hidden": "true" }, "Heart"), h("div", { class: "stamp no", "aria-hidden": "true" }, "Trash")),
+      h("div", { class: "body" },
+        h("h2", null, m.title),
+        m.description ? h("p", { class: "muted small" }, m.description) : null,
+        timesChips(m.times, false),
+        h("div", { class: "chips" }, seasonChips(m.seasons)),
+        h("p", { class: "ings" }, names.join(" · "))));
+  }
+  function emptyCard(type) {
+    const box = h("div", { class: "card pad", style: "position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center" });
+    if (!S.cap.sample || S.ai.off) {
+      put(box, h("h2", null, "No new ideas here"), h("p", { class: "muted" }, S.ai.off ? S.ai.msg || "Claude isn't available here." : S.cap.inClaude ? (S.cap.ready ? "Claude isn't available in this view, so new meals can't be made. Your saved meals still work." : "Connecting to Claude…") : "Open this page in Claude to get meal ideas."));
+      return box;
+    }
+    if (S.ai.busy) {
+      put(box, potArt(), h("h2", null, "Cooking up ideas…"), h("p", { class: "muted" }, "Claude is writing a few " + TYPE_LABEL[type].toLowerCase() + " ideas. Each one is checked before you see it."));
+      return box;
+    }
+    const why = noMealReasons(type);
+    if (S.ai.msg) put(box, h("div", { class: "note warn" }, S.ai.msg));
+    else if (why.length) put(box, h("h2", null, "No meal fits right now"), h("ul", { style: "text-align:left;margin:0;padding-left:20px" }, ...why.map((w) => h("li", null, w))));
+    else put(box, art(ART.placeholder({ title: type, mealType: type, ingredients: [] }, new Map())), h("h2", null, `Find ${TYPE_LABEL[type].toLowerCase()} ideas`),
+      h("p", { class: "muted small" }, "Claude will ask your permission the first time. Each batch of ideas uses a little of your Claude usage."));
+    const pre = prechecks(type);
+    if (pre) { put(box, h("div", { class: "note warn" }, pre.text), pre.action || null); return box; }
+    put(box, h("button", { class: "btn primary block", onclick: () => { S.ai.msg = null; generate(type); } }, S.ai.msg || why.length ? "Try again" : `Show ${TYPE_LABEL[type].toLowerCase()} ideas`));
+    return box;
+  }
+  /** Reasons Claude cannot even try (checked in code before asking). */
+  function prechecks(type) {
+    const f = S.profile.filters;
+    if (f.stayHome) {
+      const have = AI.usableFoods(S.index, { dislikes: new Set(S.profile.dislikes), stayHome: true, products: new Set(S.kitchen.products) }).filter((x) => x.id !== "water");
+      if (have.length < 2) return { text: "\"Don't wanna leave the house\" is on, but your kitchen has " + (have.length ? "only one product" : "no products") + " that can go in a meal. Add products in My kitchen, or turn the filter off.", action: h("button", { class: "btn", onclick: () => go("kitchen") }, "Open my kitchen") };
+    }
+    return null;
+  }
+  function noMealReasons(type) {
+    const last = S.last[type];
+    if (!last || last.added) return [];
+    const out = [];
+    const ctxCounts = last.context || {};
+    const filterText = { "filter:total": "the total time filter", "filter:active": "the active time filter", "filter:oven": "the oven time filter", "filter:wait": "the waiting time filter", "filter:season": "the season filter", "filter:home": "\"Don't wanna leave the house\" (not everything was in your kitchen)" };
+    const tools = [], filters = [];
+    for (const k of Object.keys(ctxCounts)) {
+      if (k.startsWith("tool:")) tools.push((toolById.get(k.slice(5)) || {}).name || k.slice(5));
+      else if (filterText[k]) filters.push(filterText[k]);
+    }
+    if (filters.length) out.push("Ideas didn't fit " + filters.join(", ") + ".");
+    if (tools.length) out.push("Ideas needed tools that aren't in your kitchen: " + tools.join(", ") + ".");
+    if (Object.keys(ctxCounts).some((k) => k.startsWith("dislike:"))) out.push("Ideas contained something you dislike.");
+    if (last.safety) out.push(`${last.safety} idea${last.safety > 1 ? "s" : ""} failed the FODMAP check and ${last.safety > 1 ? "were" : "was"} thrown away.`);
+    if (last.duplicates) out.push("Some ideas repeated meals you already saw.");
+    if (!out.length) out.push("Claude sent no usable ideas.");
+    return out;
+  }
+
+  function attachSwipe(el) {
+    let x0 = 0, y0 = 0, dx = 0, t0 = 0, id = null, horiz = null;
+    const yes = $(".stamp.yes", el), no = $(".stamp.no", el);
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || id !== null) return;
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; t0 = Date.now(); horiz = null;
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return;
+      const ddx = e.clientX - x0, ddy = e.clientY - y0;
+      if (horiz === null && Math.hypot(ddx, ddy) > 8) {
+        horiz = Math.abs(ddx) > Math.abs(ddy);
+        if (horiz) { el.setPointerCapture(id); el.classList.add("dragging"); S.dragging = true; } else { id = null; return; }
+      }
+      if (!horiz) return;
+      dx = ddx;
+      el.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+      yes.style.opacity = String(Math.max(0, Math.min(1, dx / 90)));
+      no.style.opacity = String(Math.max(0, Math.min(1, -dx / 90)));
+    });
+    const end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      el.classList.remove("dragging");
+      const fast = Math.abs(dx) / Math.max(1, Date.now() - t0) > 0.6 && Math.abs(dx) > 40;
+      const was = S.dragging; S.dragging = false;
+      if (horiz && (Math.abs(dx) > 100 || fast)) commitSwipe(dx > 0 ? "heart" : "trash", el);
+      else { el.style.transform = ""; yes.style.opacity = no.style.opacity = "0"; if (was && S.renderAfterDrag) { S.renderAfterDrag = false; render(); } }
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+  }
+  let swiping = false;
+  function commitSwipe(dir, el) {
+    const type = S.profile.mealType;
+    const item = S.queue[type][0];
+    if (!item || swiping) return;
+    swiping = true;
+    el = el || $(".swipecard:not(.back)", els.main);
+    if (el) {
+      el.style.transform = `translateX(${dir === "heart" ? 140 : -140}%) rotate(${dir === "heart" ? 18 : -18}deg)`;
+      el.style.opacity = "0";
+      const st = $(dir === "heart" ? ".stamp.yes" : ".stamp.no", el); if (st) st.style.opacity = "1";
+    }
+    setTimeout(() => {
+      swiping = false;
+      S.queue[type].shift();
+      const rec = { dir, item, type };
+      if (dir === "heart") {
+        const id = newId();
+        S.meals.set(id, { v: 1, id, savedAt: Date.now(), mealType: type, fav: false, meal: clone(item.meal), drawing: null, photo: null, cooked: [] });
+        persist("meal", id);
+        rec.mealId = id;
+        toast("Saved to your hearted meals");
+        if (S.ai.ok) queueDetails(id, false);
+      } else {
+        S.profile.trashed = S.profile.trashed.concat(item.keys).slice(-1200);
+        persist("profile");
+      }
+      S.lastSwipe = rec;
+      S.renderAfterDrag = false;
+      render();
+      userActed();
+    }, el ? 230 : 0);
+  }
+  function undoSwipe() {
+    const r = S.lastSwipe;
+    if (!r) return;
+    S.lastSwipe = null;
+    if (r.dir === "heart") {
+      const doc = S.meals.get(r.mealId);
+      S.jobs.list = S.jobs.list.filter((x) => x !== r.mealId);
+      if (S.jobs.running === r.mealId && S.jobs.ctl) S.jobs.ctl.abort();
+      if (doc) { dropAsset(doc.drawing); dropAsset(doc.photo); }
+      S.meals.delete(r.mealId); persist("meal", r.mealId);
+    } else {
+      const drop = new Set(r.item.keys);
+      let removed = 0;
+      S.profile.trashed = S.profile.trashed.slice().reverse().filter((k) => { if (drop.has(k) && removed < r.item.keys.length) { removed++; drop.delete(k); return false; } return true; }).reverse();
+      persist("profile");
+    }
+    if (S.profile.mealType !== r.type) S.profile.mealType = r.type;
+    S.queue[r.type].unshift(r.item);
+    toast("Undone");
+    render();
+  }
+
+  // ---------------------------------------------------------------- Filters
+  function openFilters() {
+    const opt = (label, key, values) => {
+      const f = S.profile.filters;
+      return h("div", { class: "section" }, h("h3", null, label),
+        h("div", { class: "seg", role: "group", "aria-label": label }, ...values.map(([v, t]) =>
+          h("button", { "aria-pressed": String(f[key] === v), onclick: () => setFilter(key, v) }, t))));
+    };
+    openSheet({
+      title: "Filters", live: true,
+      build(s) {
+        const f = S.profile.filters;
+        put(s.body, 
+          h("p", { class: "small muted" }, "Filters apply to Discover and to your saved lists. They are checked in the app, not only asked of Claude."),
+          opt("Total time", "totalMax", [[null, "Any"], [15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 h"], [90, "1½ h"]]),
+          opt("Active time", "activeMax", [[null, "Any"], [10, "10 min"], [20, "20 min"], [30, "30 min"], [45, "45 min"]]),
+          opt("Oven time", "ovenMax", [[null, "Any"], [0, "No oven"], [20, "20 min"], [45, "45 min"], [90, "1½ h"]]),
+          opt("Waiting time", "waitMax", [[null, "Any"], [0, "No waiting"], [30, "30 min"], [120, "2 h"], [720, "12 h"]]),
+          opt("Season", "season", [["any", "Any"], ...C.SEASONS.map((x) => [x, SEASON_LABEL[x] + (x === currentSeason() ? " (now)" : "")])]),
+          h("div", { class: "section" }, h("label", { class: "toggle" },
+            h("span", null, h("b", null, "Don't wanna leave the house"), h("br"), h("span", { class: "small muted" }, "Only meals made from what's in your kitchen (water always counts).")),
+            h("input", { type: "checkbox", role: "switch", checked: f.stayHome || null, onchange: (e) => setFilter("stayHome", e.target.checked) }))));
+        put(s.foot, h("button", { class: "btn grow", onclick: () => { S.profile.filters = defaultFilters(); filtersChanged(); } }, "Clear all"), h("button", { class: "btn primary grow", onclick: () => s.close() }, "Done"));
+      },
+    });
+  }
+  function currentSeason() {
+    const m = new Date().getMonth();
+    return m >= 2 && m <= 4 ? "spring" : m >= 5 && m <= 7 ? "summer" : m >= 8 && m <= 10 ? "autumn" : "winter";
+  }
+  function setFilter(k, v) { S.profile.filters = { ...S.profile.filters, [k]: v }; filtersChanged(); }
+  function filtersChanged() {
+    persist("profile");
+    recheckQueues();
+    for (const t of TYPES) if (S.last[t] && !S.last[t].added) S.last[t] = null;
+    render(); refreshSheets(); userActed();
+  }
+
+  // ---------------------------------------------------------------- Saved lists
+  function viewSaved(which) {
+    const main = els.main;
+    const all = [...S.meals.values()].filter((m) => m.meal && (which === "heart" || m.fav)).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    const counts = {}; for (const m of all) counts[m.mealType] = (counts[m.mealType] || 0) + 1; counts.all = all.length;
+    const cur = S.listType[which];
+    put(main, typeSeg(cur, (t) => { S.listType[which] = t; render(); }, true, counts), filterChips());
+    const list = all.filter((m) => cur === "all" || m.mealType === cur);
+    if (!all.length) {
+      put(main, h("div", { class: "empty" }, art(ART.placeholder({ title: which, ingredients: [] }, new Map())).cloneNode(true),
+        which === "heart" ? h("p", null, "Meals you heart in Discover land here, sorted by breakfast, lunch, dinner and snack.")
+          : h("p", null, "Add favourites by hand: open a hearted meal, or tap its star in the heart list. Favourites stay in the heart list too.")));
+      els.main.querySelector(".empty svg")?.classList.add("big");
+      return;
+    }
+    const c = ctx(), shown = [], hidden = [], blocked = [];
+    for (const m of list) {
+      const chk = checkSaved(m);
+      if (!chk.ok) { blocked.push(m); continue; }
+      const why = V.contextCheck(chk.view, { ...c, tools: null });
+      if (why.length) hidden.push(why); else shown.push([m, chk]);
+    }
+    const ul = h("ul", { class: "list", style: "margin-top:10px" });
+    for (const [m, chk] of shown) ul.append(mealRow(m, chk, which));
+    for (const m of blocked) ul.append(blockedRow(m));
+    put(main, ul);
+    if (hidden.length) {
+      const keys = new Map();
+      for (const w of hidden) for (const r of w) keys.set(r.key, r.text);
+      put(main, h("div", { class: "note", style: "margin-top:6px" }, `${hidden.length} meal${hidden.length > 1 ? "s are" : " is"} hidden by your filters (${[...new Set(keys.values())].join(", ")}). `,
+        h("button", { class: "btn small", onclick: openFilters }, "Change filters")));
+    }
+    if (!shown.length && !hidden.length && !blocked.length) put(main, h("p", { class: "empty" }, "No " + TYPE_LABEL[cur].toLowerCase() + " meals here yet."));
+  }
+  function thumb(doc, view) {
+    const url = imgFor(doc);
+    return h("div", { class: "thumb" }, url ? h("img", { src: url, alt: "", loading: "lazy" }) : art(ART.placeholder(view, S.index.byId)));
+  }
+  function mealRow(doc, chk, which) {
+    const t = chk.view.times || {};
+    const meta = [fmtMin(t.total)];
+    if (t.dayAhead) meta.push("start a day ahead");
+    if ((doc.cooked || []).length) meta.push(`cooked ${doc.cooked.length}×`);
+    if (which === "fav" || S.listType[which] === "all") meta.unshift(TYPE_LABEL[doc.mealType] || "");
+    return h("li", { class: "mealrow" }, thumb(doc, chk.view),
+      h("button", { class: "open", onclick: () => openRecipe(doc.id) }, h("span", { class: "t" }, chk.view.title), h("span", { class: "m" }, meta.join(" · "))),
+      h("button", { class: "iconbtn plain star", "aria-pressed": String(!!doc.fav), "aria-label": doc.fav ? "Remove from favourites" : "Add to favourites", onclick: () => toggleFav(doc.id) }, ui(doc.fav ? "star" : "starline")));
+  }
+  function blockedRow(doc) {
+    return h("li", { class: "mealrow blocked" }, h("div", { class: "thumb" }, art(ART.placeholder({ title: "", ingredients: [] }, new Map()))),
+      h("div", { class: "grow" }, h("b", null, "Hidden meal"), h("div", { class: "small muted" }, "It no longer passes the FODMAP check (your food list or approvals changed).")),
+      h("button", { class: "iconbtn plain", "aria-label": "Remove hidden meal", onclick: () => removeMeal(doc.id) }, ui("trash")));
+  }
+  function toggleFav(id) {
+    const d = S.meals.get(id); if (!d) return;
+    d.fav = !d.fav; persist("meal", id);
+    toast(d.fav ? "Added to favourites" : "Removed from favourites");
+    render(); refreshSheets();
+  }
+  async function removeMeal(id, sheet) {
+    const d = S.meals.get(id); if (!d) return;
+    const ok = await ask({ title: "Remove this meal?", body: "It will be removed from your hearted meals" + (d.fav ? " and favourites" : "") + ". This can't be undone.", ok: "Remove", danger: true });
+    if (!ok) return;
+    dropAsset(d.drawing); dropAsset(d.photo);
+    S.meals.delete(id); persist("meal", id);
+    if (S.lastSwipe && S.lastSwipe.mealId === id) S.lastSwipe = null;
+    if (sheet) sheet.close();
+    toast("Meal removed");
+    render();
+  }
+
+  // ---------------------------------------------------------------- Recipe
+  function openRecipe(id) {
+    const sheet = openSheet({
+      full: true, live: true, closeLabel: "Back",
+      headExtra: [h("button", { class: "iconbtn plain star", id: "rstar" })],
+      build(s) { buildRecipe(s, id); },
+    });
+    const doc = S.meals.get(id);
+    if (doc && S.ai.ok && !S.ai.paused) {
+      const chk = checkSaved(doc);
+      if (chk.ok && (!chk.steps || (!doc.drawing && !doc.drawingSvg))) queueDetails(id, true);
+    }
+    return sheet;
+  }
+  function buildRecipe(s, id) {
+    const doc = S.meals.get(id);
+    const star = $("#rstar", s.el);
+    if (!doc) { s.setTitle("Meal removed"); star.hidden = true; put(s.body, h("p", { class: "empty" }, "This meal is no longer saved.")); return; }
+    star.hidden = false;
+    star.setAttribute("aria-pressed", String(!!doc.fav)); star.setAttribute("aria-label", doc.fav ? "Remove from favourites" : "Add to favourites");
+    star.replaceChildren(ui(doc.fav ? "star" : "starline")); star.onclick = () => toggleFav(id);
+    const chk = checkSaved(doc);
+    if (!chk.ok) {
+      s.setTitle("Hidden meal");
+      put(s.body, h("div", { class: "note bad" }, h("b", null, "This meal no longer passes the FODMAP check, "), "so it isn't shown. This happens when your food list or your approvals change."),
+        h("details", { style: "margin-top:12px" }, h("summary", null, "Why exactly?"), h("ul", null, ...chk.errors.slice(0, 8).map((e) => h("li", { class: "small" }, e)))),
+        h("button", { class: "btn danger block", style: "margin-top:16px", onclick: () => removeMeal(id, s) }, ui("trash"), "Remove this meal"));
+      return;
+    }
+    const m = chk.view;
+    s.setTitle(TYPE_LABEL[doc.mealType] || "Recipe");
+    const servings = S.servings.get(id) || 1;
+    const kit = ctx();
+    const url = imgFor(doc);
+    const draw = S.jobs.state.get(id + ":draw");
+    const heroBtns = h("div", { class: "heroact" });
+    if (S.cap.assets) heroBtns.append(h("button", { class: "btn small", onclick: () => setMealPhoto(id) }, ui("camera"), doc.photo ? "New photo" : "Your photo"));
+    if (doc.photo) heroBtns.append(h("button", { class: "btn small", onclick: () => { dropAsset(doc.photo); doc.photo = null; persist("meal", id); refreshSheets(); render(); } }, "Use drawing"));
+    else if (!doc.drawing && !doc.drawingSvg && aiReady() && !(draw && draw.busy)) heroBtns.append(h("button", { class: "btn small", onclick: () => drawMeal(id) }, "Draw it with Claude"));
+    put(s.body, h("div", { class: "hero" }, url ? h("img", { src: url, alt: doc.photo ? "Your photo of this meal" : "Drawing of this meal by Claude" }) : art(ART.placeholder(m, S.index.byId)), heroBtns));
+    if (draw && draw.busy) put(s.body, h("p", { class: "small muted", style: "margin-top:6px" }, "Claude is drawing this meal…"));
+    else if (draw && draw.error) put(s.body, h("p", { class: "small muted", style: "margin-top:6px" }, draw.error));
+    put(s.body, h("div", { class: "section" }, h("h1", null, m.title), m.description ? h("p", { class: "muted", style: "margin-top:6px" }, m.description) : null,
+      h("p", { class: "tiny muted", style: "margin-top:6px" }, "The picture may not match exactly. The ingredient list is what counts.")));
+    const t = m.times;
+    put(s.body, h("div", { class: "section" },
+      h("div", { class: "times" }, ...[["Total", t.total], ["Active", t.active], ["Oven", t.oven], ["Waiting", t.wait]].map(([l, v]) => h("div", null, h("b", null, fmtMin(v)), h("span", null, l)))),
+      h("div", { class: "chips", style: "margin-top:8px" }, t.dayAhead ? h("span", { class: "chip ahead" }, ui("moon"), "Start a day ahead") : null, seasonChips(m.seasons)),
+      h("p", { class: "tiny muted", style: "margin-top:6px" }, chk.steps ? "Total time counts steps that overlap only once." : "Times are estimates until the steps are written.")));
+    // servings + ingredients
+    const setServ = (n) => { S.servings.set(id, Math.max(1, Math.min(12, n))); refreshSheets(); };
+    put(s.body, h("div", { class: "section" },
+      h("div", { class: "row between" }, h("h2", null, "Ingredients"),
+        h("div", { class: "stepper", role: "group", "aria-label": "Servings" },
+          h("button", { class: "iconbtn plain", "aria-label": "Fewer servings", onclick: () => setServ(servings - 1), disabled: servings <= 1 || null }, ui("minus")),
+          h("output", { "aria-live": "polite", "aria-label": `${servings} servings` }, String(servings)),
+          h("button", { class: "iconbtn plain", "aria-label": "More servings", onclick: () => setServ(servings + 1), disabled: servings >= 12 || null }, ui("plus")))),
+      h("p", { class: "tiny muted" }, `For ${servings} serving${servings > 1 ? "s" : ""}.`),
+      h("ul", { class: "list ingr" }, ...m.ingredients.map((ing) => {
+        const f = food(ing.id) || {};
+        const have = kit.products.has(ing.id);
+        return h("li", null, h("div", { class: "ic", art: ART.foodIcon(f) }),
+          h("button", { class: "grow ingbtn", onclick: () => openFood(ing.id), "aria-label": `${f.short || ing.id}: details, dislike` },
+            h("div", null, f.short || ing.id), h("div", { class: "nl" }, f.nl || "", have ? " · in your kitchen" : "")),
+          h("div", { class: "q" }, fmtQty(ing.qty * servings, ing.unit)));
+      }))));
+    // tools
+    put(s.body, h("div", { class: "section" }, h("h2", null, "Tools"),
+      m.tools.length ? h("div", { class: "toolgrid" }, ...m.tools.map((tid) => {
+        const tool = toolById.get(tid) || { name: tid };
+        const missing = !kit.tools.has(tid);
+        return h("div", { class: missing ? "missing" : "" }, h("div", { class: "ic", art: ART.toolIcon(tool) }), tool.name, missing ? h("div", { class: "tiny" }, "not in your kitchen") : null);
+      })) : h("p", { class: "muted" }, "No tools needed.")));
+    // steps
+    const st = S.jobs.state.get(id + ":steps");
+    const stepsBox = h("div", { class: "section" }, h("h2", null, "Steps"));
+    if (chk.steps) {
+      put(stepsBox, h("ol", { class: "steps" }, ...chk.steps.map((x) => h("li", null, stepText(x.text, m, servings, false),
+        h("div", { class: "tiny muted", style: "margin-top:4px" }, stepTime(x))))));
+      if (chk.tips.length) put(stepsBox, h("div", { class: "note", style: "margin-top:10px" }, h("b", null, "Tips"), h("ul", { style: "margin:4px 0 0;padding-left:18px" }, ...chk.tips.map((tp) => h("li", null, stepText(tp, m, servings, false))))));
+    } else if (st && st.busy) {
+      put(stepsBox, h("div", { class: "thinking" }, potArt(), h("div", { class: "grow" }, "Claude is writing the steps…"), h("button", { class: "btn small", onclick: () => S.jobs.ctl && S.jobs.ctl.abort() }, "Stop")));
+    } else {
+      if (chk.stepsBad) put(stepsBox, h("div", { class: "note warn" }, "The saved steps no longer pass the FODMAP check, so they are hidden."));
+      if (st && st.error) put(stepsBox, h("div", { class: "note warn" }, st.error));
+      if (aiReady()) put(stepsBox, h("button", { class: "btn primary block", style: "margin-top:8px", onclick: () => { S.ai.paused = null; setJob(id, "steps", null); writeSteps(id).then(() => { render(); }); } }, "Write the steps with Claude"),
+        h("p", { class: "tiny muted", style: "margin-top:6px" }, "Uses a little of your Claude usage. The steps are checked and saved with the meal."));
+      else put(stepsBox, h("p", { class: "muted" }, "Steps can be written when Claude is available."));
+    }
+    put(s.body, stepsBox);
+    // cooked log
+    if ((doc.cooked || []).length) {
+      put(s.body, h("div", { class: "section" }, h("h2", null, "Cooked"), h("ul", { class: "list" }, ...doc.cooked.slice().reverse().map((c) =>
+        h("li", { class: "src" }, new Date(c.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), c.note ? " · " : "", c.note || "")))));
+    }
+    put(s.body, h("div", { class: "section actions" },
+      h("button", { class: "btn primary", disabled: !chk.steps || null, onclick: () => openCooking(id) }, ui("play"), "Start cooking"),
+      h("button", { class: "btn", onclick: () => addToShopping(id) }, ui("cart"), "Shopping list"),
+      h("button", { class: "btn", onclick: () => cookedIt(id) }, ui("check"), "Cooked it"),
+      h("button", { class: "btn danger", onclick: () => removeMeal(id, s) }, ui("trash"), "Remove")));
+  }
+  function stepTime(x) {
+    const p = [];
+    if (x.a) p.push(`${fmtMin(x.a)} hands-on`);
+    if (x.p) p.push(`${fmtMin(x.p)} ${x.k === "oven" ? "in the oven" : x.k === "wait" ? "waiting" : "cooking"}`);
+    return p.join(" · ");
+  }
+  /** Render step text: [[id]] becomes the ingredient's name (and amount); everything else is plain text. */
+  function stepText(text, meal, servings, withQty) {
+    const span = h("span");
+    const ingById = new Map(meal.ingredients.map((i) => [i.id, i]));
+    String(text).split(/(\[\[\s*[a-z0-9_]+\s*\]\])/i).forEach((part) => {
+      const mm = part.match(/^\[\[\s*([a-z0-9_]+)\s*\]\]$/i);
+      if (mm) {
+        const ing = ingById.get(mm[1]);
+        span.append(h("span", { class: "ingref" }, shortName(mm[1]) + (withQty && ing ? ` (${fmtQty(ing.qty * servings, ing.unit)})` : "")));
+      } else if (part) span.append(part);
+    });
+    return span;
+  }
+  async function setMealPhoto(id) {
+    const up = await choosePhoto();
+    if (!up) return;
+    const d = S.meals.get(id);
+    if (!d) { dropAsset(up.id); return; }
+    const old = d.photo; d.photo = up.id; persist("meal", id); dropAsset(old);
+    toast("Photo saved"); refreshSheets(); render();
+  }
+
+  // ---------------------------------------------------------------- Cooked it
+  function cookedIt(id) {
+    const doc = S.meals.get(id); if (!doc) return;
+    const inKitchen = doc.meal.ingredients.map((i) => i.id).filter((x) => x !== "water" && S.kitchen.products.includes(x));
+    const used = new Set();
+    let note = "";
+    openSheet({
+      title: "Cooked it",
+      build(s) {
+        put(s.body, h("p", { class: "muted small" }, "This marks the meal as made. It stays where it is."),
+          h("label", { class: "section", style: "display:block" }, h("h3", { style: "margin-bottom:6px" }, "Note (optional)"),
+            h("textarea", { placeholder: "e.g. a bit more ginger next time", maxlength: "500", oninput: (e) => { note = e.target.value; } }, note)));
+        if (inKitchen.length) {
+          put(s.body, h("div", { class: "section" }, h("h3", null, "Used up?"), h("p", { class: "small muted" }, "Tick what's finished. It will be taken out of your kitchen."),
+            ...inKitchen.map((x) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: used.has(x) || null, onchange: (e) => { if (e.target.checked) used.add(x); else used.delete(x); } }),
+              h("span", { class: "grow" }, shortName(x))))));
+        }
+        put(s.foot, h("button", { class: "btn grow", onclick: () => s.close() }, "Cancel"), h("button", { class: "btn primary grow", onclick: () => {
+          const d = S.meals.get(id); if (!d) return s.close();
+          d.cooked = (d.cooked || []).concat({ at: Date.now(), note: note.trim().slice(0, 500) || null }).slice(-100);
+          persist("meal", id);
+          if (used.size) { S.kitchen.products = S.kitchen.products.filter((x) => !used.has(x)); persist("kitchen"); recheckQueues(); }
+          s.close(); toast("Nice! Marked as cooked"); render(); refreshSheets();
+        } }, "Save"));
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------- Cooking mode with timers
+  let audio = null, wake = null;
+  function beep() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      for (let i = 0; i < 3; i++) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+        const t = audio.currentTime + i * 0.35;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        o.start(t); o.stop(t + 0.3);
+      }
+    } catch { /* sound is optional */ }
+  }
+  let tickTimer = null;
+  function startTimer(label, minutes) {
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); } catch { /* ignore */ }
+    S.timers.push({ id: Date.now() + Math.random(), label, end: Date.now() + minutes * 60000, dur: minutes, done: false, dismissed: false });
+    ensureTick(); render(); refreshSheets();
+  }
+  function ensureTick() {
+    if (tickTimer) return;
+    tickTimer = setInterval(() => {
+      const now = Date.now();
+      let any = false;
+      for (const t of S.timers) {
+        if (t.dismissed) continue;
+        any = true;
+        if (!t.done && now >= t.end) { t.done = true; beep(); render(); refreshSheets(); }
+      }
+      document.querySelectorAll("[data-timer]").forEach((el) => {
+        const t = S.timers.find((x) => String(x.id) === el.dataset.timer);
+        if (t) el.textContent = timerText(t);
+      });
+      if (!any) { clearInterval(tickTimer); tickTimer = null; }
+    }, 500);
+  }
+  function timerText(t) {
+    const ms = Math.max(0, t.end - Date.now());
+    if (t.done) return "Done!";
+    const s = Math.ceil(ms / 1000), hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+    return (hh ? hh + ":" + String(mm).padStart(2, "0") : mm) + ":" + String(ss).padStart(2, "0");
+  }
+  function timerRow(t) {
+    return h("div", { class: "timer" + (t.done ? " done" : ""), role: t.done ? "alert" : null },
+      ui("clock"), h("div", { class: "tl" }, t.label), h("div", { class: "tv", "data-timer": String(t.id) }, timerText(t)),
+      h("button", { class: "iconbtn plain", "aria-label": t.done ? "Dismiss timer" : "Cancel timer", onclick: () => { t.dismissed = true; render(); refreshSheets(); } }, ui("close")));
+  }
+  function openCooking(id) {
+    let i = 0;
+    const sheet = openSheet({
+      full: true, live: true, closeLabel: "Leave cooking mode",
+      onClose: () => { if (wake) { wake.release().catch(() => {}); wake = null; } render(); },
+      build(s) {
+        s.cooking = true;
+        const doc = S.meals.get(id);
+        const chk = doc && checkSaved(doc);
+        if (!chk || !chk.ok || !chk.steps) { s.setTitle("Cooking"); put(s.body, h("p", { class: "empty" }, "This recipe can't be cooked right now (it has no checked steps).")); return; }
+        const steps = chk.steps, m = chk.view, servings = S.servings.get(id) || 1;
+        i = Math.min(i, steps.length - 1);
+        const step = steps[i];
+        s.setTitle(`Step ${i + 1} of ${steps.length}`);
+        const used = [...new Set([...String(step.text).matchAll(/\[\[\s*([a-z0-9_]+)\s*\]\]/gi)].map((x) => x[1]))];
+        put(s.body, 
+          h("div", { class: "progress", style: "margin:-14px -18px 14px" }, h("div", { style: `width:${((i + 1) / steps.length) * 100}%` })),
+          h("p", { class: "small muted" }, m.title + ` · ${servings} serving${servings > 1 ? "s" : ""}`),
+          h("p", { class: "big", style: "font-size:22px;line-height:1.4;font-family:var(--head);margin-top:8px" }, stepText(step.text, m, servings, true)),
+          used.length ? h("ul", { class: "list ingr", style: "margin-top:12px" }, ...used.map((uid) => {
+            const ing = m.ingredients.find((x) => x.id === uid);
+            return ing ? h("li", null, h("div", { class: "ic", art: ART.foodIcon(food(uid) || {}) }), h("div", { class: "grow" }, shortName(uid)), h("div", { class: "q" }, fmtQty(ing.qty * servings, ing.unit))) : null;
+          })) : null,
+          h("p", { class: "small muted", style: "margin-top:10px" }, stepTime(step)));
+        const mins = step.p || 0;
+        if (mins > 0) {
+          put(s.body, h("button", { class: "btn block", style: "margin-top:12px", onclick: () => startTimer(`Step ${i + 1}: ${mins >= 60 ? fmtMin(mins) : mins + " min"}`, mins) }, ui("clock"), `Start a ${fmtMin(mins)} timer`));
+          if (mins >= 60) put(s.body, h("div", { class: "note warn", style: "margin-top:10px" }, "That's a long wait. Timers here only run while this app is open, so set one in the iPhone Clock app too."));
+        }
+        const timers = S.timers.filter((t) => !t.dismissed);
+        if (timers.length) put(s.body, h("div", { class: "timers", style: "padding:14px 0 0" }, ...timers.map(timerRow)));
+        put(s.body, h("p", { class: "tiny muted", style: "margin-top:14px" }, "Timers work while this app is open and the screen is on. They don't send notifications: for long waits use the iPhone Clock app."));
+        put(s.foot, h("button", { class: "btn grow", disabled: i === 0 || null, onclick: () => { i--; s.refresh(); } }, "Back"),
+          i < steps.length - 1 ? h("button", { class: "btn primary grow", onclick: () => { i++; s.refresh(); } }, "Next step")
+            : h("button", { class: "btn primary grow", onclick: () => { s.close(); cookedIt(id); } }, "Finish"));
+      },
+    });
+    if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then((w) => { wake = w; }).catch(() => {});
+    return sheet;
+  }
+
+  // ---------------------------------------------------------------- Shopping list
+  function addToShopping(id) {
+    const doc = S.meals.get(id); if (!doc) return;
+    const chk = checkSaved(doc); if (!chk.ok) return;
+    const servings = S.servings.get(id) || 1;
+    const items = chk.view.ingredients.filter((i) => i.id !== "water");
+    const pick = new Map(items.map((i) => [i.id, !S.kitchen.products.includes(i.id)])); // already in the kitchen: start unticked
+    openSheet({
+      title: "Add to shopping list",
+      build(s) {
+        put(s.body, h("p", { class: "small muted" }, `Amounts for ${servings} serving${servings > 1 ? "s" : ""}. Things already in your kitchen start unticked.`),
+          ...items.map((ing) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: pick.get(ing.id) || null, onchange: (e) => pick.set(ing.id, e.target.checked) }),
+            h("span", { class: "grow" }, shortName(ing.id), S.kitchen.products.includes(ing.id) ? h("span", { class: "tiny muted" }, " · in your kitchen") : null),
+            h("b", { class: "small" }, fmtQty(ing.qty * servings, ing.unit)))));
+        put(s.foot, h("button", { class: "btn grow", onclick: () => s.close() }, "Cancel"), h("button", { class: "btn primary grow", onclick: () => {
+          let n = 0;
+          for (const ing of items) {
+            if (!pick.get(ing.id)) continue;
+            n++;
+            const ex = S.shopping.items.find((x) => x.id === ing.id && x.unit === ing.unit && !x.ticked);
+            if (ex) { ex.qty = Math.round((ex.qty + ing.qty * servings) * 100) / 100; if (!ex.meals.includes(id)) ex.meals.push(id); }
+            else S.shopping.items.push({ id: ing.id, unit: ing.unit, qty: Math.round(ing.qty * servings * 100) / 100, ticked: false, added: false, meals: [id] });
+          }
+          persist("shopping"); s.close(); toast(n ? `${n} item${n > 1 ? "s" : ""} added to your shopping list` : "Nothing added"); render();
+        } }, "Add"));
+      },
+    });
+  }
+  function viewShopping(main) {
+    const items = S.shopping.items;
+    put(main, h("div", { class: "row between" }, h("p", { class: "small muted grow" }, "Tick what you bought: it goes into your kitchen."),
+      h("button", { class: "btn small", onclick: () => openCatalog("products", "shopping") }, ui("plus"), "Add")));
+    if (!items.length) {
+      put(main, h("div", { class: "empty" }, art(ART.toolIcon({ icon: "bowl" })), h("p", null, "Your shopping list is empty. Open a saved meal and tap Shopping list.")));
+      main.querySelector(".empty svg").classList.add("big");
+      return;
+    }
+    const groups = { pantry: [], fridge: [], freezer: [] };
+    items.forEach((it, idx) => { const f = food(it.id) || {}; (groups[f.store] || groups.pantry).push([it, idx, f]); });
+    for (const [store, list] of Object.entries(groups)) {
+      if (!list.length) continue;
+      put(main, h("div", { class: "section" }, h("h3", null, STORE_LABEL[store]),
+        h("ul", { class: "list shop" }, ...list.map(([it, idx, f]) => {
+          const meals = it.meals.map((mid) => S.meals.get(mid)).filter(Boolean).map((d) => d.meal.title);
+          const brands = [...new Set((f.src || []).map((x) => x[2]).filter(Boolean))].slice(0, 3);
+          return h("li", { class: it.ticked ? "ticked" : "" },
+            h("input", { type: "checkbox", "aria-label": `Bought ${f.short || it.id}`, checked: it.ticked || null, onchange: (e) => tickShopping(idx, e.target.checked) }),
+            h("div", { class: "ic", art: ART.foodIcon(f) }),
+            h("div", { class: "nm" }, h("b", null, f.short || it.id), " ", h("span", { class: "small" }, it.qty ? fmtQty(it.qty, it.unit) : ""),
+              h("small", null, [f.nl, brands.length ? "e.g. " + brands.join(", ") : null, meals.length ? "for " + meals.slice(0, 2).join(", ") : null].filter(Boolean).join(" · "))),
+            h("button", { class: "iconbtn plain", "aria-label": `Remove ${f.short || it.id}`, onclick: () => { S.shopping.items.splice(idx, 1); persist("shopping"); render(); } }, ui("close")));
+        }))));
+    }
+    if (items.some((x) => x.ticked)) put(main, h("button", { class: "btn block", style: "margin-top:16px", onclick: () => { S.shopping.items = items.filter((x) => !x.ticked); persist("shopping"); render(); } }, "Clear ticked items"));
+  }
+  function tickShopping(idx, on) {
+    const it = S.shopping.items[idx]; if (!it) return;
+    it.ticked = on;
+    if (on && !S.kitchen.products.includes(it.id)) { S.kitchen.products = S.kitchen.products.concat(it.id); it.added = true; persist("kitchen"); }
+    else if (!on && it.added) { S.kitchen.products = S.kitchen.products.filter((x) => x !== it.id); it.added = false; persist("kitchen"); }
+    persist("shopping"); render();
+  }
+
+  // ---------------------------------------------------------------- Kitchen
+  function itemIcon(kind, x) {
+    const key = kind + ":" + x.id, ph = S.kitchen.photos[key];
+    if (ph) return h("div", { class: "ic" }, h("img", { src: assetUrl(ph), alt: "" }));
+    return h("div", { class: "ic", art: kind === "tool" ? ART.toolIcon(x) : ART.foodIcon(x) });
+  }
+  function viewKitchen(main) {
+    const tools = S.kitchen.tools.map((t) => toolById.get(t)).filter(Boolean);
+    const prods = S.kitchen.products.map((p) => food(p)).filter(Boolean);
+    const shelf = (cls, label, list, kind) => h("div", { class: "shelf " + cls },
+      h("div", { class: "lab" }, h("span", null, label), h("span", null, list.length ? String(list.length) : "")),
+      h("div", { class: "items", role: "list", "aria-label": label }, list.length ? list.map((x) => h("button", { class: "item", role: "listitem", onclick: () => openItem(kind, x.id) }, itemIcon(kind, x), h("span", { class: "nm" }, x.short || x.name)))
+        : h("div", { class: "empty-shelf" }, "Empty. Tap Add to fill this shelf.")));
+    const parrotLayer = h("div", { class: "animals", "aria-hidden": "true" }, art(ART.parrot()));
+    const catLayer = h("div", { class: "animals", "aria-hidden": "true" }, art(ART.cat()));
+    const wall = h("div", { style: "position:relative" }, art(ART.kitchenWall()), parrotLayer);
+    const byStore = (s) => prods.filter((p) => p.store === s);
+    const counter = h("div", { class: "counter shelf", style: "margin:0" },
+      h("div", { class: "lab" }, h("span", null, "Counter · tools"), h("span", null, tools.length ? String(tools.length) : "")),
+      h("div", { class: "items", role: "list", "aria-label": "Tools" }, tools.length ? tools.map((x) => h("button", { class: "item", role: "listitem", onclick: () => openItem("tool", x.id) }, itemIcon("tool", x), h("span", { class: "nm" }, x.name.split(" (")[0])))
+        : h("div", { class: "empty-shelf", style: "color:#6d5d4b" }, "No tools yet. They decide which meals Claude may suggest.")),
+      catLayer);
+    put(main, 
+      h("div", { class: "row between", style: "margin-bottom:10px" }, h("p", { class: "small muted grow" }, "Tools decide which meals can be proposed. Products count for \"Don't wanna leave the house\". Water is always there."),
+        h("button", { class: "btn primary small", onclick: () => openCatalog("tools", "kitchen") }, ui("plus"), "Add")),
+      h("div", { class: "kitchen" }, wall,
+        h("div", { class: "cupboard" }, shelf("pantry", "Cupboard", byStore("pantry"), "food")),
+        counter,
+        h("div", { class: "cupboard" }, shelf("fridge", "Fridge", byStore("fridge"), "food"), shelf("freezer", "Freezer", byStore("freezer"), "food"))));
+  }
+  function openItem(kind, id) {
+    const x = kind === "tool" ? toolById.get(id) : food(id);
+    if (!x) return;
+    const key = kind + ":" + id;
+    openSheet({
+      title: kind === "tool" ? x.name : x.short, live: true,
+      build(s) {
+        const ph = S.kitchen.photos[key];
+        put(s.body, h("div", { style: "width:140px;height:140px;margin:0 auto;border-radius:18px;overflow:hidden" }, ph ? h("img", { src: assetUrl(ph), alt: "Your photo", style: "width:100%;height:100%;object-fit:cover" }) : h("div", { art: kind === "tool" ? ART.toolIcon(x) : ART.foodIcon(x), style: "width:100%;height:100%" })));
+        if (kind === "food") put(s.body, h("p", { class: "muted", style: "text-align:center;margin-top:8px" }, x.name, h("br"), h("span", { class: "small" }, "Dutch: " + x.nl)));
+        if (S.cap.assets) put(s.body, h("div", { class: "row", style: "justify-content:center;margin-top:14px" },
+          h("button", { class: "btn", onclick: async () => { const up = await choosePhoto(); if (!up) return; const old = S.kitchen.photos[key]; S.kitchen.photos = { ...S.kitchen.photos, [key]: up.id }; persist("kitchen"); dropAsset(old); render(); refreshSheets(); } }, ui("camera"), ph ? "New photo" : "Add your photo"),
+          ph ? h("button", { class: "btn", onclick: () => { const p = { ...S.kitchen.photos }; dropAsset(p[key]); delete p[key]; S.kitchen.photos = p; persist("kitchen"); render(); refreshSheets(); } }, "Use icon") : null));
+        put(s.foot, h("button", { class: "btn danger grow", onclick: () => { toggleKitchen(kind, id, false); s.close(); } }, "Remove from kitchen"));
+      },
+    });
+  }
+  function toggleKitchen(kind, id, on) {
+    const k = kind === "tool" ? "tools" : "products";
+    const has = S.kitchen[k].includes(id);
+    if (on === undefined) on = !has;
+    if (on === has) return;
+    S.kitchen[k] = on ? S.kitchen[k].concat(id) : S.kitchen[k].filter((x) => x !== id);
+    if (!on && S.kitchen.photos[(kind === "tool" ? "tool:" : "food:") + id]) {
+      const p = { ...S.kitchen.photos }; dropAsset(p[(kind === "tool" ? "tool:" : "food:") + id]); delete p[(kind === "tool" ? "tool:" : "food:") + id]; S.kitchen.photos = p;
+    }
+    persist("kitchen"); recheckQueues(); render(); refreshSheets(); userActed();
+  }
+  function openCatalog(tab, purpose) {
+    let q = "", limit = 60;
+    const search = h("input", { type: "search", placeholder: "Search tools and products", "aria-label": "Search", oninput: (e) => { q = e.target.value; limit = 60; sheet.refresh(); } });
+    const segBox = h("div");
+    const sheet = openSheet({
+      title: purpose === "shopping" ? "Add to shopping list" : "Add to my kitchen", live: true,
+      buildTop(s) { s.top.style.padding = "10px 18px 0"; put(s.top, search, segBox); },
+      build(s) {
+        segBox.replaceChildren(purpose === "shopping" ? h("div") : h("div", { class: "seg", style: "margin-top:8px", role: "group", "aria-label": "Catalogue" },
+          h("button", { "aria-pressed": String(tab === "tools"), onclick: () => { tab = "tools"; limit = 60; s.refresh(); } }, "Tools"),
+          h("button", { "aria-pressed": String(tab === "products"), onclick: () => { tab = "products"; limit = 60; s.refresh(); } }, "Products")));
+        const words = V.tokens(q);
+        const match = (txt) => { const t = " " + V.tokens(txt).join(" ") + " "; return words.every((w) => t.includes(" " + w) || t.includes(w)); };
+        let rows;
+        if (tab === "tools" && purpose !== "shopping") {
+          rows = C.TOOLS.filter((t) => match(t.name)).map((t) => {
+            const on = S.kitchen.tools.includes(t.id);
+            return h("div", { class: "catrow" }, itemIcon("tool", t), h("div", { class: "nm" }, h("b", null, t.name)),
+              h("button", { class: "iconbtn" + (on ? " on" : ""), "aria-pressed": String(on), "aria-label": (on ? "Remove " : "Add ") + t.name, onclick: () => toggleKitchen("tool", t.id) }, ui(on ? "check" : "plus")));
+          });
+        } else {
+          const list = [...S.index.byId.values()].filter((f) => S.index.isAllowed(f.id) && f.id !== "water" && match([f.short, f.name, f.nl, ...(f.syn || [])].join(" ")));
+          list.sort((a, b) => a.short.localeCompare(b.short));
+          rows = list.slice(0, limit).map((f) => {
+            const on = purpose === "shopping" ? S.shopping.items.some((x) => x.id === f.id && !x.ticked) : S.kitchen.products.includes(f.id);
+            return h("div", { class: "catrow" }, itemIcon("food", f), h("div", { class: "nm" }, h("b", null, f.short), h("span", null, f.nl + (f.meal ? "" : " · not for meals"))),
+              h("button", { class: "iconbtn" + (on ? " on" : ""), "aria-pressed": String(on), "aria-label": (on ? "Remove " : "Add ") + f.short, onclick: () => {
+                if (purpose === "shopping") {
+                  if (on) S.shopping.items = S.shopping.items.filter((x) => !(x.id === f.id && !x.ticked));
+                  else S.shopping.items.push({ id: f.id, unit: f.unit, qty: 0, ticked: false, added: false, meals: [] });
+                  persist("shopping"); render(); s.refresh();
+                } else toggleKitchen("food", f.id);
+              } }, ui(on ? "check" : "plus")));
+          });
+          if (list.length > limit) rows.push(h("button", { class: "btn block", style: "margin-top:10px", onclick: () => { limit += 100; s.refresh(); } }, `Show more (${list.length - limit})`));
+          if (!list.length) rows.push(h("p", { class: "muted", style: "margin-top:12px" }, "No allowed product matches. Only foods from your FODMAP list can be added."));
+        }
+        put(s.body, h("div", { class: "catalog" }, ...rows));
+      },
+    });
+    return sheet;
+  }
+
+  // ---------------------------------------------------------------- Foods (the list, approvals, dislikes)
+  function openFoods() {
+    let q = "", mode = "all", limit = 80;
+    const search = h("input", { type: "search", placeholder: "Search in English or Dutch", "aria-label": "Search foods", oninput: (e) => { q = e.target.value; limit = 80; sheet.refresh(); } });
+    const segBox = h("div");
+    const sheet = openSheet({
+      title: "Foods", full: true, live: true, closeLabel: "Back",
+      buildTop(s) { s.top.style.padding = "10px 18px 0"; put(s.top, search, segBox); },
+      build(s) {
+        segBox.replaceChildren(h("div", { class: "seg", style: "margin-top:8px", role: "group", "aria-label": "Show" }, ...[["all", "All"], ["allowed", "Allowed"], ["not", "Not allowed"], ["mine", "Approved by me"], ["dislike", "Disliked"]].map(([k, t]) =>
+          h("button", { "aria-pressed": String(mode === k), onclick: () => { mode = k; limit = 80; s.refresh(); } }, t))));
+        const dis = new Set(S.profile.dislikes);
+        const words = V.tokens(q);
+        const list = [...S.index.byId.values()].filter((f) => {
+          const allowed = S.index.isAllowed(f.id), mine = f.status !== "allowed" && allowed;
+          if (mode === "allowed" && !allowed) return false;
+          if (mode === "not" && allowed) return false;
+          if (mode === "mine" && !mine) return false;
+          if (mode === "dislike" && !dis.has(f.id)) return false;
+          if (!words.length) return true;
+          const t = " " + V.tokens([f.short, f.name, f.nl, ...(f.syn || [])].join(" ")).join(" ");
+          return words.every((w) => t.includes(" " + w));
+        }).sort((a, b) => a.short.localeCompare(b.short));
+        if (mode === "all" && !q) put(s.body, h("div", { class: "note", style: "margin-bottom:10px" }, h("b", null, `${S.foods.counts.allowed} allowed, ${S.foods.counts.not_allowed} not allowed`), " in your FODMAP file. ",
+          "Foods not in the file, and foods that are only safe in small amounts, are not allowed. You can approve one yourself."));
+        put(s.body, ...list.slice(0, limit).map((f) => {
+          const allowed = S.index.isAllowed(f.id), mine = f.status !== "allowed" && allowed;
+          return h("button", { class: "catrow", style: "width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer", onclick: () => openFood(f.id) },
+            h("div", { class: "ic", art: ART.foodIcon(f) }), h("div", { class: "nm" }, h("b", null, f.short), h("span", null, f.nl)),
+            dis.has(f.id) ? h("span", { class: "badge mine" }, "disliked") : null,
+            h("span", { class: "badge " + (mine ? "mine" : allowed ? "allowed" : "not") }, mine ? "approved by you" : allowed ? "allowed" : "not allowed"));
+        }));
+        if (list.length > limit) put(s.body, h("button", { class: "btn block", style: "margin-top:10px", onclick: () => { limit += 200; s.refresh(); } }, `Show more (${list.length - limit})`));
+        if (!list.length) put(s.body, h("p", { class: "empty" }, "Nothing found. A food that isn't in this list is not allowed."));
+      },
+    });
+  }
+  const REASON_TEXT = {
+    file: "Listed as suitable in your FODMAP file.",
+    file_rule: "Allowed by a rule in your FODMAP file (all unprocessed, unseasoned meat and fish).",
+    file_limit_normal: "Listed as suitable in normal portions. The app keeps each serving under the cap.",
+    small_amount_file: "Your FODMAP file says this is only safe in small amounts, so it is not allowed.",
+    small_amount_candidate: "Possibly only safe in small amounts (the file doesn't say), so it is not allowed until you approve it.",
+    unclear: "The Dutch name in the file was unclear to translate, so it is not allowed until you approve it.",
+    not_in_file: "Not in your FODMAP file, so it is not allowed.",
+    prompt: "Always allowed (water).",
+  };
+  function openFood(id) {
+    openSheet({
+      title: "Food", live: true,
+      build(s) {
+        const f = food(id); if (!f) return;
+        const allowed = S.index.isAllowed(id), approved = S.profile.approvals[id] === true && f.status !== "allowed";
+        const disliked = S.profile.dislikes.includes(id);
+        s.setTitle(f.short);
+        put(s.body, h("div", { class: "row" }, h("div", { style: "width:64px;height:64px", art: ART.foodIcon(f) }),
+          h("div", { class: "grow" }, h("h2", null, f.name), h("p", { class: "muted" }, "Dutch: " + f.nl))),
+          h("div", { class: "chips", style: "margin-top:10px" }, h("span", { class: "badge " + (approved ? "mine" : allowed ? "allowed" : "not") }, approved ? "approved by you" : allowed ? "allowed" : "not allowed"), f.meal ? null : h("span", { class: "chip" }, "not used in meals"), disliked ? h("span", { class: "badge mine" }, "disliked") : null),
+          h("p", { style: "margin-top:10px" }, approved ? "You approved this for your meals. Without your approval it is not allowed. Why: " + (REASON_TEXT[f.reason] || "") : REASON_TEXT[f.reason] || ""),
+          f.note ? h("p", { class: "small muted", style: "margin-top:6px" }, f.note) : null,
+          f.cap ? h("p", { class: "small", style: "margin-top:6px" }, `Max per serving: ${f.cap.qty} ${f.cap.unit}.`) : null,
+          (f.syn || []).length ? h("p", { class: "small muted", style: "margin-top:6px" }, "Also called: " + f.syn.slice(0, 12).join(", ")) : null);
+        if ((f.src || []).length) put(s.body, h("div", { class: "section" }, h("h3", null, "In your FODMAP file"), ...f.src.slice(0, 30).map((x) => h("p", { class: "src" }, `${x[0]} · ${x[1]}`)),
+          f.src.length > 30 ? h("p", { class: "small muted" }, `…and ${f.src.length - 30} more lines.`) : null));
+        else put(s.body, h("div", { class: "section" }, h("p", { class: "src" }, "This food is not in the file.")));
+        const acts = [];
+        if (f.meal && allowed) acts.push(h("button", { class: "btn grow", onclick: () => toggleDislike(id) }, disliked ? "I like it again" : "I dislike this"));
+        if (f.status !== "allowed") {
+          if (approved) acts.push(h("button", { class: "btn danger grow", onclick: () => setApproval(id, false) }, "Remove approval"));
+          else acts.push(h("button", { class: "btn grow", onclick: async () => {
+            const ok = await ask({ title: `Approve ${f.short}?`, body: ["Only do this if you are sure it is safe for you.", "Claude may then use it in meals, and the safety check will accept it. You can remove the approval at any time."], ok: "Approve for my meals" });
+            if (ok) setApproval(id, true);
+          } }, "Approve for my meals"));
+        }
+        put(s.foot, ...acts);
+      },
+    });
+  }
+  function toggleDislike(id) {
+    const d = new Set(S.profile.dislikes);
+    if (d.has(id)) d.delete(id); else d.add(id);
+    S.profile.dislikes = [...d]; persist("profile");
+    toast(d.has(id) ? "It won't be proposed again" : "It can be proposed again");
+    recheckQueues(); render(); refreshSheets(); userActed();
+  }
+  function setApproval(id, on) {
+    const a = { ...S.profile.approvals };
+    if (on) a[id] = true; else delete a[id];
+    S.profile.approvals = a; persist("profile");
+    lastApprovals = JSON.stringify(a);
+    S.index = V.buildIndex(S.foods, a, C);
+    toast(on ? "Approved for your meals" : "Approval removed");
+    recheckQueues(); render(); refreshSheets(); userActed();
+  }
+
+  // ---------------------------------------------------------------- boot
+  function safetyPopup() {
+    ask({ title: "Before you start", body: [h("p", { style: "font-size:18px;line-height:1.4" }, POPUP_TEXT), h("p", { class: "small muted", style: "margin-top:10px" }, "Every meal is checked against your FODMAP list before you see it.")], ok: "Got it", cancel: false });
+  }
+  async function loadFoods() {
+    S.foodsError = null; render();
+    try {
+      const r = await fetch("foods.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      S.foods = await r.json();
+      S.index = V.buildIndex(S.foods, S.profile.approvals, C);
+      lastApprovals = JSON.stringify(S.profile.approvals);
+      recheckQueues();
+    } catch (e) {
+      console.error(e);
+      S.foodsError = true;
+    }
+    render();
+  }
+  async function connect() {
+    if (!S.cap.inClaude) { S.cap.ready = true; render(); return; }
+    const use = (n) => Promise.resolve().then(() => window.claude.use(n)).catch(() => null);
+    const [user, db, sample, assets] = await Promise.all([use("user"), use("db"), use("sample"), use("assets")]);
+    Object.assign(S.cap, { user, db, sample, assets });
+    let uid = null;
+    try { uid = user ? await user.id() : null; } catch { uid = null; }
+    S.cap.uid = uid;
+    S.persist = !!(db && uid);
+    S.cap.ready = true;
+    if (S.persist) subscribeAll();
+    else Object.keys(S.loaded).forEach((k) => (S.loaded[k] = true));
+    render();
+  }
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheets.length) sheets[sheets.length - 1].close(); });
+  shell();
+  render();
+  safetyPopup();
+  loadFoods();
+  connect();
+  window.__fodmapApp = { S, render }; // for the browser tests
+})();
+
+</script>
+</body>
+</html>
