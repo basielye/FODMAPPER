@@ -66,14 +66,25 @@ Choices I made without asking, as the build prompt told me to. Where the prompt 
 
 ## Kitchen and shopping
 
-- **The kitchen** starts empty (design.md: no pre-filled kitchen).
-  - Tools sit on the counter. Products go on a cupboard shelf, a fridge shelf or a freezer shelf, depending on where the file's product belongs.
-  - Shelves scroll sideways when they are full.
-  - The catalogue offers 40 tools and every allowed food. Not-allowed foods are not offered.
-- **The kitchen drawing** is original SVG: window with hills, hanging pans, chili ristra, clock, tiles.
-- **The animals** are a cat (walks and jumps along the counter) and a parrot (flies along the wall).
+- **The kitchen** starts empty (design.md: no pre-filled kitchen). The catalogue offers 40 tools and every allowed food. Not-allowed foods are not offered.
+- **The kitchen is one drawing** of an Italian country kitchen, original SVG:
+  - a sage wall cupboard, an arched window with hills and cypresses, painted plates, soft majolica tiles and a marble counter
+  - a gas hob and an oven, drawn only when you have them
+  - a butter-yellow fridge with the freezer below
+  - in dark mode the same kitchen in the evening, with the moon and stars in the window
+- **Tools are drawn where they would be in a real kitchen:**
+  - Up to two pans stand on the hob.
+  - Whisk, grater, peeler, sieve, thermometer, skewers, frying pan, wok and saucepan hang from a brass rail.
+  - Everything else stands on the counter, at a size that matches the room.
+  - When more tools stand on the counter or the rail than fit, it scrolls sideways. A small tag such as "+3 ›" says how many more there are; tapping it slides along.
+  - Tap a tool to add your own photo of it (it then shows in a little frame) or to remove it.
+- **Products are behind doors.** The cupboard, fridge and freezer show how many products are inside. Tap one: the door swings open and the inside fills the screen.
+  - Whether a product goes in the cupboard, fridge or freezer depends on where the file's product belongs.
+  - Inside, products are sorted onto shelves by food group. The fridge has shelves for cheese, butter and spreads; yoghurt and desserts; meat, fish and tofu; ready to cook; a crisper drawer for vegetables and fruit; and milk, cream, sauces and eggs in the door. The freezer has three baskets. The cupboard shows only the shelves in use.
+  - Tap a product to add your own photo or to remove it.
+- **The animals** are a cat (walks across the floor to its bowl and hops) and a parrot (flies between the top of the fridge and the window sill).
   - Their layers have `pointer-events: none`, so taps go through them.
-  - With "reduce motion" on they move slower but stay, since design.md leaves out any off switch.
+  - With "reduce motion" on they move slower but stay, since design.md leaves out any off switch. Doors then open without swinging or zooming.
 - **The shopping list:**
   - Items are grouped by cupboard, fridge and freezer, with the brands the file lists.
   - Ingredients you already have start unticked.
@@ -95,4 +106,4 @@ Choices I made without asking, as the build prompt told me to. Where the prompt 
 
 - **Unit tests** (`npm test`, 30 tests) cover the validator, the prompts and the answer checks. This includes attempts to slip disallowed foods in through synonyms, spelling tricks, steps, titles and tips.
 - **Checked in claude.ai's artifact viewer** after publishing. The page loads, connects to `user`, `db`, `sample` and `assets`, shows the permission dialog on the first "Show ideas" tap, and logs no errors. claude.ai only lets a page move focus right after a tap, so dialogs take focus only then; the opening pop-up is not focused automatically.
-- **The browser test** (`npm run e2e`) runs the page at iPhone 14 size against a clearly labelled MOCK of `sample`, `db`, `user` and `assets`. The mock lives in `tests/mock-claude.js` and is shown with a "MOCK MODE" banner. It is never part of the published page.
+- **The browser test** (`npm run e2e`) runs the page at iPhone 14 size against a clearly labelled MOCK of `sample`, `db`, `user` and `assets`. The mock lives in `tests/mock-claude.js` and is shown with a "MOCK MODE" banner. It is never part of the published page. It also opens the fridge, finds the product inside and closes it again.

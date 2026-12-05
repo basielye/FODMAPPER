@@ -34,7 +34,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
 
 
 def page(mock_js=None):
-    scripts = [read("src", "catalog.js"), read("src", "validator.js"), read("src", "art.js"), read("src", "ai.js"), read("src", "app.js")]
+    scripts = [read("src", "catalog.js"), read("src", "validator.js"), read("src", "art.js"), read("src", "kitchenart.js"), read("src", "ai.js"), read("src", "app.js")]
     for s in scripts:
         assert "</script" not in s.lower(), "a script contains </script"
     parts = [

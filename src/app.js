@@ -31,7 +31,7 @@
     ai: { ok: false, busy: false, ctl: null, paused: null, off: null, msg: null, autoAllowed: false },
     jobs: { list: [], running: null, ctl: null, state: new Map() },
     tab: "discover", listType: { heart: "all", fav: "all" },
-    servings: new Map(), timers: [], dragging: false,
+    servings: new Map(), timers: [], dragging: false, openStore: null,
   };
 
   // ---------------------------------------------------------------- helpers
@@ -102,7 +102,7 @@
   function openSheet(opts) {
     const scrim = h("div", { class: "scrim" });
     const titleEl = h("h2", { id: "sh" + Date.now() });
-    const sheet = h("div", { class: "sheet" + (opts.full ? " full" : ""), role: "dialog", "aria-modal": "true", "aria-labelledby": titleEl.id });
+    const sheet = h("div", { class: "sheet" + (opts.full ? " full" : "") + (opts.cls ? " " + opts.cls : ""), role: "dialog", "aria-modal": "true", "aria-labelledby": titleEl.id });
     const head = h("div", { class: "sh" }, titleEl, ...(opts.headExtra || []),
       h("button", { class: "iconbtn plain", "aria-label": opts.closeLabel || "Close", onclick: () => api.close() }, ui(opts.full ? "back" : "close")));
     if (opts.full) head.prepend(head.lastChild); // back arrow on the left for full-screen pages
@@ -123,9 +123,11 @@
         body.scrollTop = y;
       },
       close() {
-        const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1);
-        scrim.remove(); if (opts.onClose) opts.onClose();
-        if (sheets.length && canFocus()) sheets[sheets.length - 1].el.focus?.();
+        const i = sheets.indexOf(api); if (i < 0) return;
+        sheets.splice(i, 1);
+        const finish = () => { scrim.remove(); if (opts.onClose) opts.onClose(); if (sheets.length && canFocus()) sheets[sheets.length - 1].el.focus?.(); };
+        // a sheet that zoomed out of something (the fridge, the cupboard) shrinks back into it
+        if (opts.from && motionOK()) { sheet.classList.remove("zoom"); sheet.classList.add("unzoom"); scrim.classList.add("out"); setTimeout(finish, 200); } else finish();
       },
       live: !!opts.live,
     };
@@ -134,6 +136,11 @@
     api.refresh();
     document.body.append(scrim);
     sheets.push(api);
+    if (opts.from && motionOK()) {
+      const r = sheet.getBoundingClientRect(), f = opts.from;
+      sheet.style.transformOrigin = `${f.left + f.width / 2 - r.left}px ${f.top + f.height / 2 - r.top}px`;
+      sheet.classList.add("zoom"); scrim.classList.add("fade");
+    }
     sheet.tabIndex = -1; if (canFocus()) sheet.focus({ preventScroll: true });
     return api;
   }
@@ -156,6 +163,7 @@
   }
   // claude.ai only lets a page move focus right after a tap; the pop-up on open has none, so it is not focused then
   function canFocus() { const u = navigator.userActivation; return !u || u.isActive; }
+  function motionOK() { return !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
   // ---------------------------------------------------------------- data: db sync
   const writers = new Map();
@@ -1232,29 +1240,133 @@
     if (ph) return h("div", { class: "ic" }, h("img", { src: assetUrl(ph), alt: "" }));
     return h("div", { class: "ic", art: kind === "tool" ? ART.toolIcon(x) : ART.foodIcon(x) });
   }
+  // The kitchen is one drawing: a wall cupboard, a counter with the hob, an oven below, and a fridge-freezer. Tools stand
+  // on the counter, sit on the hob or hang from the rail; products live behind the cupboard, fridge and freezer doors.
+  const K = window.FodmapKitchen;
+  const COOKWARE = ["frying_pan", "saucepan", "stockpot", "wok", "casserole", "pressure_cooker", "steamer"];
+  const HANGING = new Set(["whisk", "grater", "peeler", "sieve", "thermometer", "skewers", "frying_pan", "wok", "saucepan"]);
+  const HANG_TURNED = new Set(["frying_pan", "wok", "saucepan", "sieve"]); // these hang by their handle
+  const storeOf = (f) => (f && STORE_LABEL[f.store] ? f.store : "pantry");
+  const pct = (v, of) => `${(v / of) * 100}%`;
+  const at = ([x, y, w, hh]) => `left:${pct(x, K.ROOM.w)};top:${pct(y, K.ROOM.h)};width:${pct(w, K.ROOM.w)};height:${pct(hh, K.ROOM.h)}`;
+  const ru = (n) => `${((n / K.ROOM.w) * 100).toFixed(3)}cqw`; // room units, in widths of the drawing
+  /** A tool as it stands or hangs in the kitchen: its drawing at a lifelike size, or your photo in a little frame. */
+  function toolThing(t, cls, style) {
+    const ph = S.kitchen.photos["tool:" + t.id];
+    const w = K.size(t.icon) * (cls === "stand" ? 1.15 : 1), hgt = (w * K.bottom(t.icon)) / 48; // things on the counter are nearer, so a bit larger
+    const turned = cls === "hang" && !ph && HANG_TURNED.has(t.id);
+    const look = ph ? h("span", { class: "frame", style: `width:${ru(Math.min(w, 40))}` }, h("img", { src: assetUrl(ph), alt: "" }))
+      : h("span", { class: "spr-w", style: `width:${ru(w)}` + (turned ? `;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)` : ""), art: ART.toolSprite(t, K.bottom(t.icon)) });
+    const box = turned ? `width:${ru(hgt)};height:${ru(w)};` : "";
+    return h("button", { class: "thing " + cls, style: box + (style || ""), "aria-label": t.name, onclick: () => openItem("tool", t.id) }, look);
+  }
   function viewKitchen(main) {
+    const has = (id) => S.kitchen.tools.includes(id);
     const tools = S.kitchen.tools.map((t) => toolById.get(t)).filter(Boolean);
-    const prods = S.kitchen.products.map((p) => food(p)).filter(Boolean);
-    const shelf = (cls, label, list, kind) => h("div", { class: "shelf " + cls },
-      h("div", { class: "lab" }, h("span", null, label), h("span", null, list.length ? String(list.length) : "")),
-      h("div", { class: "items", role: "list", "aria-label": label }, list.length ? list.map((x) => h("button", { class: "item", role: "listitem", onclick: () => openItem(kind, x.id) }, itemIcon(kind, x), h("span", { class: "nm" }, x.short || x.name)))
-        : h("div", { class: "empty-shelf" }, "Empty. Tap Add to fill this shelf.")));
-    const parrotLayer = h("div", { class: "animals", "aria-hidden": "true" }, art(ART.parrot()));
-    const catLayer = h("div", { class: "animals", "aria-hidden": "true" }, art(ART.cat()));
-    const wall = h("div", { style: "position:relative" }, art(ART.kitchenWall()), parrotLayer);
-    const byStore = (s) => prods.filter((p) => p.store === s);
-    const counter = h("div", { class: "counter shelf", style: "margin:0" },
-      h("div", { class: "lab" }, h("span", null, "Counter · tools"), h("span", null, tools.length ? String(tools.length) : "")),
-      h("div", { class: "items", role: "list", "aria-label": "Tools" }, tools.length ? tools.map((x) => h("button", { class: "item", role: "listitem", onclick: () => openItem("tool", x.id) }, itemIcon("tool", x), h("span", { class: "nm" }, x.name.split(" (")[0])))
-        : h("div", { class: "empty-shelf", style: "color:#6d5d4b" }, "No tools yet. They decide which meals Claude may suggest.")),
-      catLayer);
-    put(main, 
-      h("div", { class: "row between", style: "margin-bottom:10px" }, h("p", { class: "small muted grow" }, "Tools decide which meals can be proposed. Products count for \"Don't wanna leave the house\". Water is always there."),
+    const n = { pantry: 0, fridge: 0, freezer: 0 };
+    for (const id of S.kitchen.products) { const f = food(id); if (f) n[storeOf(f)]++; }
+    const onHob = has("hob") ? COOKWARE.filter(has).slice(0, 2) : [];
+    const rail = [], counter = [];
+    for (const t of tools) {
+      if (t.id === "hob" || t.id === "oven" || onHob.includes(t.id)) continue;
+      (HANGING.has(t.id) ? rail : counter).push(t);
+    }
+    const door = (store, box, leaves) => h("button", {
+      class: "door d-" + store + (S.openStore === store ? " open" : ""), "data-store": store, style: at(box),
+      "aria-label": `${STORE_LABEL[store]}, ${n[store] ? n[store] + (n[store] > 1 ? " products" : " product") : "empty"}. Open it`,
+      onclick: (e) => openStore(store, e.currentTarget),
+    }, leaves, n[store] ? h("span", { class: "kbadge", "aria-hidden": "true" }, String(n[store])) : null);
+    const pan = (id, i) => {
+      const t = toolById.get(id), [cx, base] = K.ROOM.hobSlots[i], w = K.size(t.icon);
+      return toolThing(t, "onhob", `left:${pct(cx - w / 2, K.ROOM.w)};bottom:${pct(K.ROOM.h - base, K.ROOM.h)}`);
+    };
+    const strip = (cls, label, box, list, kind) => [h("div", { class: cls, role: "list", "aria-label": label, style: at(box) },
+      list.map((t) => h("div", { role: "listitem", class: kind }, toolThing(t, kind === "hook" ? "hang" : "stand")))),
+      // a little tag at the end of a full shelf: how many more stand further along (swipe, or tap it to slide along)
+      h("button", { class: "kmore", hidden: true, tabindex: "-1", "aria-hidden": "true", style: `left:${pct(box[0] + box[2], K.ROOM.w)};top:${pct(box[1] + (kind === "hook" ? 14 : box[3] + 5), K.ROOM.h)}` })];
+    const scene = h("div", { class: "scene", role: "group", "aria-label": "Your kitchen" },
+      art(K.room({ hob: has("hob"), oven: has("oven") })),
+      door("pantry", K.ROOM.cupboard, [h("span", { class: "leaf l", art: K.cupboardDoor("L") }), h("span", { class: "leaf r", art: K.cupboardDoor("R") })]),
+      door("fridge", K.ROOM.fridge, h("span", { class: "leaf", art: K.fridgeDoor() })),
+      door("freezer", K.ROOM.freezer, h("span", { class: "leaf", art: K.freezerDoor() })),
+      has("hob") ? h("button", { class: "builtin", style: at(K.ROOM.hob), "aria-label": toolById.get("hob").name, onclick: () => openItem("tool", "hob") }) : null,
+      has("oven") ? h("button", { class: "builtin", style: at(K.ROOM.oven), "aria-label": toolById.get("oven").name, onclick: () => openItem("tool", "oven") }) : null,
+      onHob.map(pan),
+      rail.length ? strip("rail", "Hanging on the rail", K.ROOM.rail, rail, "hook") : null,
+      counter.length ? strip("ctr", "On the counter", has("hob") ? K.ROOM.counterHob : K.ROOM.counterFull, counter, "spot") : null,
+      tools.length ? null : h("button", { class: "knote", style: `left:${pct(34, K.ROOM.w)};top:${pct(246, K.ROOM.h)};width:${pct(210, K.ROOM.w)}`, onclick: () => openCatalog("tools", "kitchen") },
+        h("b", null, "Your counter is empty."), " Tap here to add the tools you have."),
+      h("div", { class: "night", "aria-hidden": "true" }),
+      h("div", { class: "animals", "aria-hidden": "true" }, art(ART.cat()), art(ART.parrot())));
+    put(main,
+      h("div", { class: "row between", style: "margin-bottom:10px" }, h("p", { class: "small muted grow" }, "Your tools decide which meals Claude may suggest. Products count for \"Don't wanna leave the house\"; water is always there."),
         h("button", { class: "btn primary small", onclick: () => openCatalog("tools", "kitchen") }, ui("plus"), "Add")),
-      h("div", { class: "kitchen" }, wall,
-        h("div", { class: "cupboard" }, shelf("pantry", "Cupboard", byStore("pantry"), "food")),
-        counter,
-        h("div", { class: "cupboard" }, shelf("fridge", "Fridge", byStore("fridge"), "food"), shelf("freezer", "Freezer", byStore("freezer"), "food"))));
+      h("div", { class: "kitchen" }, scene),
+      h("p", { class: "small muted khint" }, "Tap the cupboard, fridge or freezer to look inside. Tap a tool to add your own photo of it or to remove it."));
+    // fade the edge of a shelf that holds more than fits; it scrolls sideways
+    requestAnimationFrame(() => {
+      for (const el of scene.querySelectorAll(".ctr, .rail")) {
+        const tag = el.nextElementSibling;
+        tag.onclick = () => el.scrollBy({ left: el.clientWidth * 0.8, behavior: motionOK() ? "smooth" : "auto" });
+        const upd = () => {
+          const end = el.scrollLeft + el.clientWidth;
+          el.classList.toggle("more", end < el.scrollWidth - 4); el.classList.toggle("less", el.scrollLeft > 4);
+          const later = [...el.children].filter((c) => c.offsetLeft + c.offsetWidth / 2 > end).length;
+          tag.hidden = !later; tag.textContent = "+" + later + " \u203a";
+        };
+        upd(); el.addEventListener("scroll", upd, { passive: true });
+      }
+    });
+  }
+
+  // What goes on which shelf inside the cupboard, fridge and freezer (by food group). A shelf with no groups takes the rest.
+  // The fridge and freezer always show all their shelves, like a real appliance; the cupboard shows the shelves in use.
+  const SHELVES = {
+    pantry: [["Pasta, rice and grains", ["pasta", "noodle", "grain", "potato", "legume"]], ["Bread and breakfast", ["bread", "cracker", "cereal", "spread"]],
+      ["Baking and sugar", ["flour", "baking", "sugar", "dessert", "chocolate"]], ["Snacks and nuts", ["snack", "cookie", "sweets", "nut", "icecream"]],
+      ["Oils, sauces and stock", ["oil", "sauce", "fat", "cream", "stock"]], ["Herbs and spices", ["herb", "spice"]],
+      ["Tins and jars", []], ["Drinks", ["drink", "tea", "coffee", "water"]]],
+    fridge: [["Cheese, butter and spreads", ["cheese", "fat", "spread"]], ["Yoghurt and desserts", ["yoghurt", "dessert"]],
+      ["Meat, fish and tofu", ["meat", "fish", "tofu"]], ["Ready to cook", []], ["Vegetables and fruit", ["veg", "fruit"]]],
+    freezer: [["Ice cream", ["icecream", "dessert"]], ["Fish and meat", ["fish", "meat", "tofu"]], ["Potatoes, vegetables and more", []]],
+  };
+  const FRIDGE_DOOR = new Set(["milk", "cream", "sauce", "drink", "egg"]);
+  function openStore(store, btn) {
+    if (S.openStore) return;
+    S.openStore = store;
+    btn.classList.add("open");
+    if (motionOK()) setTimeout(() => openInside(store, btn), 300); else openInside(store, btn);
+  }
+  function openInside(store, btn) {
+    const label = STORE_LABEL[store], lower = label.toLowerCase();
+    openSheet({
+      title: label, full: true, live: true, cls: "inside-sheet", from: btn.isConnected ? btn.getBoundingClientRect() : null, closeLabel: "Close the " + lower,
+      onClose: () => { S.openStore = null; const d = $(`.door[data-store="${store}"]`); if (d) d.classList.remove("open"); },
+      build(s) {
+        const items = S.kitchen.products.map(food).filter((f) => f && storeOf(f) === store);
+        const shelves = SHELVES[store].map(([name, cats]) => ({ name, cats, list: [] }));
+        const inDoor = [];
+        for (const f of items) {
+          if (store === "fridge" && FRIDGE_DOOR.has(f.cat)) inDoor.push(f);
+          else (shelves.find((x) => x.cats.includes(f.cat)) || shelves.find((x) => !x.cats.length)).list.push(f);
+        }
+        const prod = (f) => h("button", { class: "prod", "aria-label": f.short, onclick: () => openItem("food", f.id) }, itemIcon("food", f), h("span", { class: "nm", "aria-hidden": "true" }, f.short));
+        const shelf = (x, cls) => h("section", x.list.length ? { class: "ish " + cls, "aria-label": x.name } : { class: "ish " + cls, "aria-hidden": "true" },
+          h("h3", { class: "tag" }, x.name), h("div", { class: "row" }, x.list.map(prod)));
+        const used = store === "pantry" ? shelves.filter((x) => x.list.length) : items.length ? shelves : [];
+        const kind = store === "freezer" ? "basket" : store === "fridge" ? "glass" : "plank";
+        const cav = h("div", { class: "cav" }, store === "fridge" ? h("div", { class: "lamp", "aria-hidden": "true" }) : null,
+          used.length ? used.map((x, i) => shelf(x, (store === "fridge" && i === used.length - 1 ? "crisper" : kind) + (x.list.length ? "" : " unused")))
+            : [h("div", { class: "ish blank " + kind, "aria-hidden": "true" }, h("div", { class: "row" })), h("p", { class: "inote" }, `Nothing in the ${lower} yet.`, h("br"), "Tap Add products and choose what you have."), h("div", { class: "ish blank " + kind, "aria-hidden": "true" }, h("div", { class: "row" }))]);
+        put(s.body, h("div", { class: "inside " + store },
+          store === "pantry" ? h("div", { class: "jamb l", "aria-hidden": "true" }) : null,
+          cav,
+          store === "fridge" ? h("div", { class: "doorin", role: "group", "aria-label": "Door shelves" }, inDoor.length ? inDoor.map(prod) : h("p", { class: "dnote" }, "Milk, cream and sauces stand in the door.")) : null,
+          store === "pantry" ? h("div", { class: "jamb r", "aria-hidden": "true" }) : null));
+        put(s.foot, h("button", { class: "btn grow", onclick: () => openCatalog("products", "kitchen") }, ui("plus"), "Add products"),
+          h("button", { class: "btn primary grow", onclick: () => s.close() }, "Close the " + lower));
+      },
+    });
   }
   function openItem(kind, id) {
     const x = kind === "tool" ? toolById.get(id) : food(id);

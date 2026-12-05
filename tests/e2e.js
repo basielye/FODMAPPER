@@ -53,10 +53,11 @@ function ok(name) { console.log("  ✓ " + name); }
     const anim = await page.evaluate(() => [...document.querySelectorAll(".animals svg")].map((s) => getComputedStyle(s).pointerEvents));
     assert.ok(anim.length >= 2 && anim.every((p) => p === "none"), "animals must not take taps");
     assert.ok(await page.locator(".animals svg.cat").count() && await page.locator(".animals svg.parrot").count());
-    // a tap where the cat walks still reaches the shelf item underneath
+    // a tap where the cat walks still reaches the kitchen underneath
     const tapOk = await page.evaluate(async () => {
-      // wait until the walking cat is on screen, then tap through its middle
-      for (let i = 0; i < 60; i++) {
+      // the cat walks on the floor: scroll down to it, wait until it is on screen, then tap through its middle
+      document.querySelector(".kitchen").scrollIntoView({ block: "end" });
+      for (let i = 0; i < 80; i++) {
         const c = document.querySelector(".animals .cat").getBoundingClientRect();
         const x = c.x + c.width / 2, y = c.y + c.height / 2;
         if (x > 10 && x < innerWidth - 10 && y > 0 && y < innerHeight) { const el = document.elementFromPoint(x, y); return !!el && !el.closest(".animals"); }
@@ -67,7 +68,18 @@ function ok(name) { console.log("  ✓ " + name); }
     assert.equal(tapOk, true, "tap under the cat must reach the kitchen, not the cat");
     await page.waitForTimeout(1200);
     await shot(page, "kitchen");
-    ok("kitchen: catalogue search, tools and products saved, cat and parrot don't block taps");
+    // the pans stand on the hob; the fridge opens and shows the product on a shelf, and closes again
+    assert.equal(await page.locator(".scene .thing.onhob").count(), 2, "the pans stand on the hob");
+    assert.equal(await page.locator(".scene .ctr, .scene .rail").count(), 0, "no other tools, so no shelves of tools");
+    await page.getByRole("button", { name: "Fridge, 1 product. Open it" }).click();
+    const fridge = page.locator(".inside.fridge");
+    await fridge.waitFor();
+    assert.equal(await fridge.getByRole("button", { name: "baby potatoes" }).count(), 1, "the product is inside the fridge");
+    await shot(page, "fridge");
+    await page.getByRole("button", { name: "Close the fridge" }).first().click();
+    await fridge.waitFor({ state: "detached" });
+    assert.equal(await page.locator(".door.open").count(), 0, "the fridge door closes again");
+    ok("kitchen: catalogue search, tools and products saved, pans on the hob, fridge opens and closes, cat and parrot don't block taps");
 
     // 3. Discover: meal type, first call from a clear action, unsafe idea thrown away
     await page.getByRole("button", { name: "Discover" }).click();

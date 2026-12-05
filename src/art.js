@@ -49,10 +49,17 @@
     yoghurt: ["cup", "#f4f1ea", "#7fa7c9"], dessert: ["cup", "#f2d59a", "#c8553d"], cream: ["carton", "#fbf6e9", "#c9a24a"], water: ["drop", "#6fb7e8", "#fff"],
     egg: ["egg", "#f6ead5", "#d8c3a0"], salt: ["spice", "#f4f4f4", "#7a7a7a"],
   };
+  // Light from the top left and shade towards the bottom right, laid over the icon's own shape: gives flat icons some volume.
+  let seq = 0;
+  function vol(body) {
+    const id = "v" + (++seq).toString(36);
+    return `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`
+      + `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48" style="mask-type:alpha">${body}</mask></defs>${body}<rect width="48" height="48" fill="url(#${id}g)" mask="url(#${id})"/>`;
+  }
   function foodIcon(f) {
     const key = (f && (f.icon && CAT[f.icon] ? f.icon : f.cat)) || "box";
     const [shape, a, b] = CAT[key] || ["box", "#ddd", "#999"];
-    return svg("0 0 48 48", SH[shape](a, b), "ico");
+    return svg("0 0 48 48", vol(SH[shape](a, b)), "ico");
   }
 
   // ---------- Tool icons ----------
@@ -99,7 +106,9 @@
     foil: `<rect x="6" y="18" width="30" height="14" rx="7" fill="#cfd6db"/><ellipse cx="36" cy="25" rx="5" ry="7" fill="#aeb8bf"/><path d="M8 32l-2 10h22l2-10" fill="#e3e8eb"/>`,
     film: `<rect x="6" y="18" width="30" height="14" rx="7" fill="#e6f1f7"/><ellipse cx="36" cy="25" rx="5" ry="7" fill="#c3dbe8"/><path d="M8 32l-2 10h22l2-10" fill="#eef6fa" opacity=".8"/>`,
   };
-  const toolIcon = (t) => svg("0 0 48 48", T[t && t.icon] || T.bowl, "ico");
+  const toolIcon = (t) => svg("0 0 48 48", vol(T[t && t.icon] || T.bowl), "ico");
+  /** The same tool cut off at its lowest point (bottom, in icon units), so it can stand on the counter or hang from the rail. */
+  const toolSprite = (t, bottom) => svg(`0 0 48 ${Math.max(20, Math.min(48, Number(bottom) || 48))}`, vol(T[t && t.icon] || T.bowl), "spr");
 
   // ---------- UI icons ----------
   const UI = {
@@ -236,6 +245,6 @@
     `, "ph").replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
   }
 
-  const api = { foodIcon, toolIcon, ui, kitchenWall, cat, parrot, placeholder };
+  const api = { foodIcon, toolIcon, toolSprite, ui, kitchenWall, cat, parrot, placeholder };
   root.FodmapArt = api;
 })(typeof window !== "undefined" ? window : globalThis);

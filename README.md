@@ -52,9 +52,11 @@ All of this was tested in a browser at iPhone size, against a test stand-in for 
   - Things already in your kitchen start unticked.
   - Ticking an item adds it to the kitchen.
 - **Kitchen:**
-  - An Italian kitchen drawing with a cupboard, a counter, and fridge and freezer shelves that scroll sideways.
+  - A drawn Italian kitchen with a wall cupboard, a counter, a hob, an oven and a fridge-freezer.
+  - Your tools appear in it: pans on the hob, utensils on a rail, the rest on the counter. A "+3 ›" tag shows when more stand further along.
+  - Tap the cupboard, fridge or freezer: the door swings open and you see your products on its shelves.
   - A searchable catalogue of 40 tools and every allowed product, each with an icon, and your own photos.
-  - A cat walks and jumps and a parrot flies; neither blocks taps.
+  - A cat walks and hops and a parrot flies; neither blocks taps.
 - **Your data:**
   - Everything is saved in your private claude.ai storage for this app, pictures included, so signing in on a new phone brings it all back.
   - Nothing important lives only in the browser.
