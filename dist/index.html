@@ -1338,7 +1338,7 @@ dl.kv dd { margin: 0; }
       close() {
         const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1);
         scrim.remove(); if (opts.onClose) opts.onClose();
-        if (sheets.length) sheets[sheets.length - 1].el.focus?.();
+        if (sheets.length && canFocus()) sheets[sheets.length - 1].el.focus?.();
       },
       live: !!opts.live,
     };
@@ -1347,7 +1347,7 @@ dl.kv dd { margin: 0; }
     api.refresh();
     document.body.append(scrim);
     sheets.push(api);
-    sheet.tabIndex = -1; sheet.focus({ preventScroll: true });
+    sheet.tabIndex = -1; if (canFocus()) sheet.focus({ preventScroll: true });
     return api;
   }
   function refreshSheets() { for (const s of sheets) if (s.live) s.refresh(); }
@@ -1364,9 +1364,11 @@ dl.kv dd { margin: 0; }
           h("button", { class: "btn grow " + (o.danger ? "danger" : "primary"), onclick: () => done(true) }, o.ok || "OK")));
       scrim.append(d);
       document.body.append(scrim);
-      d.querySelector(".btn.primary, .btn.danger").focus();
+      if (canFocus()) d.querySelector(".btn.primary, .btn.danger").focus();
     });
   }
+  // claude.ai only lets a page move focus right after a tap; the pop-up on open has none, so it is not focused then
+  function canFocus() { const u = navigator.userActivation; return !u || u.isActive; }
 
   // ---------------------------------------------------------------- data: db sync
   const writers = new Map();

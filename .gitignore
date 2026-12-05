@@ -1,3 +1,6 @@
 dist-mock/
 node_modules/
 __pycache__/
+# The FODMAP shopping guide (PDF) and the text taken from it stay local: this repository is public.
+source/
+data/source-lines.json

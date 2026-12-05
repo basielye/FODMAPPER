@@ -5,7 +5,7 @@ This file lists every food I was unsure about. **Unsure means not allowed**: non
 ## 1. What I read
 
 - Source: `Boodschappenboek FODMAP-2022-0.1.pdf` (81 pages). I read every page, including all tables.
-- 1704 product lines, 3 footnotes and the introduction text of each chapter were extracted (`data/source-lines.json`). Every product line is linked to exactly one food entry; the build stops if a line has no entry, so nothing was dropped.
+- 1704 product lines, 3 footnotes and the introduction text of each chapter were extracted (`data/source-lines.json`, made by `tools/parse_pdf.py` from the PDF; both stay out of the public repository). Every product line is linked to exactly one food entry; the build stops if a line has no entry, so nothing was dropped.
 - Result: **500 food entries**, of which **392 allowed** and **108 not allowed**.
 - **Parts I could not read:** none. The chapter divider pages (p.6, 9, 13, …) contain only the chapter title and a decorative drawing; the drawings hold no list content. The file uses no colours or strike-through to mark status: every product in the tables is a *suitable* product. The file has **no list of unsuitable foods**, so every food it does not list is *not allowed* (your rule).
 - I did not use any other source. Where I added a note from general knowledge, it only ever makes a food *not allowed* (a candidate you can approve), never allowed.

@@ -37,10 +37,13 @@ const ok = (m) => { const r = V.validateMeal(m, index); assert.equal(r.ok, true,
 const bad = (m, re) => { const r = V.validateMeal(m, index); assert.equal(r.ok, false, "expected rejection"); if (re) assert.match(r.errors.join("\n"), re); return r; };
 
 test("food list covers every line of the file", () => {
-  const src = require("../data/source-lines.json");
+  // data/source-lines.json is made from the PDF by tools/parse_pdf.py; it stays out of the public repository
+  const fs = require("node:fs"), path = require("node:path");
+  const file = path.join(__dirname, "..", "data", "source-lines.json");
   const seen = new Set();
   for (const f of foods.foods) for (const s of f.source) if (s.line.startsWith("L")) seen.add(s.line);
-  assert.equal(seen.size, src.records.length);
+  if (fs.existsSync(file)) assert.equal(seen.size, require(file).records.length);
+  else assert.equal(seen.size, foods.counts.source_lines, "every product line of the file has a food");
   for (const f of foods.foods) {
     assert.ok(f.id && f.name && f.nl && f.status && f.reason, f.id);
     assert.ok(["allowed", "not_allowed"].includes(f.status));

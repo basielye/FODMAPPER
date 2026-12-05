@@ -40,7 +40,7 @@ w("This file lists every food I was unsure about. **Unsure means not allowed**: 
   "can appear in a meal until you approve it. It is generated from `data/foods.json` by `tools/review.py`.\n")
 w("## 1. What I read\n")
 w(f"- Source: `{d['file']}` (81 pages). I read every page, including all tables.")
-w(f"- {c['source_lines']} product lines, 3 footnotes and the introduction text of each chapter were extracted (`data/source-lines.json`). "
+w(f"- {c['source_lines']} product lines, 3 footnotes and the introduction text of each chapter were extracted (`data/source-lines.json`, made by `tools/parse_pdf.py` from the PDF; both stay out of the public repository). "
   "Every product line is linked to exactly one food entry; the build stops if a line has no entry, so nothing was dropped.")
 w(f"- Result: **{c['entries']} food entries**, of which **{c['allowed']} allowed** and **{c['not_allowed']} not allowed**.")
 w("- **Parts I could not read:** none. The chapter divider pages (p.6, 9, 13, …) contain only the chapter title and a decorative drawing; "
